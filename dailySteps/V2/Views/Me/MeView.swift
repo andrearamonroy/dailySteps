@@ -122,7 +122,7 @@ struct DebugReplaySection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if let mock = model.profile as? MockProfileStore {
+        if let mock = model.profile as? DebugReplayable {
             VStack(alignment: .leading, spacing: 8) {
                 Kicker(text: "Testing only", color: Paper.Ink.inkQuiet)
                 HStack(spacing: 8) {

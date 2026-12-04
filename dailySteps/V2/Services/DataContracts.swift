@@ -4,10 +4,9 @@
 //
 //  The seam between the screens (my side) and the data hooks (your side).
 //
-//  Screens and view models only ever talk to these protocols. Right now they are
-//  backed by the fakes in Services/Mocks/MockData.swift so every screen runs in Xcode previews.
-//  You replace each fake with a real class (HealthKit, Core Data, UserDefaults)
-//  and nothing in the views has to change.
+//  Screens and view models only ever talk to these protocols. The app uses the real
+//  classes in Services/LiveData.swift (AppModel.live); Xcode previews use the fakes in
+//  Services/Mocks/MockData.swift (AppModel.preview()).
 //
 //  Rules for the real implementations:
 //  • Make the class `@Observable` so SwiftUI redraws when its properties change.

@@ -71,7 +71,7 @@ final class MockGoalStore: GoalStoring {
 }
 
 @Observable
-final class MockProfileStore: ProfileStoring {
+final class MockProfileStore: ProfileStoring, DebugReplayable {
     // Onboarding state is remembered between launches, so the intro and the
     // update welcome behave like the real app while testing.
     private static let defaults = UserDefaults.standard

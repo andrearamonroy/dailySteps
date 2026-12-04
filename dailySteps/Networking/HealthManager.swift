@@ -320,11 +320,11 @@ class HealthManager: ObservableObject {
         let waitedLongEnough = Date().timeIntervalSince(lastWidgetReload) >= widgetReloadInterval
         guard force || appIsOpen || waitedLongEnough else { return }
         lastWidgetReload = Date()
-        WidgetCenter.shared.reloadTimelines(ofKind: "dailyStepsWidget")
+        WidgetCenter.shared.reloadAllTimelines()  // v2: the paper widgets too
     }
 
     func refreshWidget() {
-        WidgetCenter.shared.reloadTimelines(ofKind: "dailyStepsWidget")
+        WidgetCenter.shared.reloadAllTimelines()  // v2: the paper widgets too
     }
 
     deinit {
