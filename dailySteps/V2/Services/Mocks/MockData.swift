@@ -23,7 +23,10 @@ final class MockStepData: StepDataProviding {
     func recentDays(count: Int) async -> [DaySummary] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        let values = Array(lastThirty.suffix(count))
+        // Older days for the goal history chart: a gentle, repeatable pattern.
+        let olderCount: Int = max(0, count - lastThirty.count)
+        let older: [Int] = (0..<olderCount).map { index in 5_600 + (index * 1_237) % 2_600 + index * 12 }
+        let values: [Int] = Array((older + lastThirty).suffix(count))
         return values.enumerated().map { index, steps in
             let date = calendar.date(byAdding: .day, value: index - (values.count - 1), to: today) ?? today
             let isYesterday = index == values.count - 2

@@ -59,7 +59,7 @@ struct RootTabView: View {
                 case .archive:
                     SectionPlaceholder(section: "The Archive", note: "Round 4 builds This Week and By Month here.")
                 case .me:
-                    SectionPlaceholder(section: "Your Press Pass", note: "Round 3 builds Me and the goal history here.")
+                    MeScreen()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

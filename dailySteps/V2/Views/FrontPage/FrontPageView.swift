@@ -27,7 +27,7 @@ struct FrontPageScreen: View {
             .navigationDestination(for: FrontPageRoute.self) { route in
                 switch route {
                 case .goal:
-                    SectionPlaceholder(section: "The Editor's Desk", note: "Round 3 builds Set Your Goal here.")
+                    GoalView(backTitle: "Front Page")
                 case .gossip:
                     SectionPlaceholder(section: "The Gossip Column", note: "Round 4 builds the full gossip page here.")
                 }
