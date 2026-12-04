@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "notes": "Each template has 'when': tags that must ALL be true for the day. The most specific match wins; ties are picked at random with a seed from the date. Slots: {steps} {prevSteps} {change} {over} {stepsShort} {goal} {streak} {flights} {lateSteps} {stillHours} {miles} {weekday} {prevWeekday} {stepsLeft} {name}",
+
+  "headlines": [
+    { "id": "h-first-1", "when": ["firstDay"], "headline": "First Edition! The Daily Steps Begins Printing Today", "deck": "Our newest reporter has {steps} steps on the books already" },
+
+    { "id": "h-up-1", "when": ["goalMet", "upBig"], "headline": "Local Walker Logs {steps} Steps; Dog Requests a Nap", "deck": "Up {change} from {prevWeekday}, and the hill never stood a chance" },
+    { "id": "h-up-2", "when": ["goalMet", "upBig"], "headline": "{steps} Steps! Sneakers Demand a Union", "deck": "A jump of {change} has the shoes asking for better working conditions" },
+    { "id": "h-up-3", "when": ["goalMet", "upBig"], "headline": "Walker Clears Goal by {over}; Sidewalks Report Heavy Traffic", "deck": "City officials call it the busiest {weekday} in recent memory" },
+
+    { "id": "h-pb-1", "when": ["goalMet", "personalBest"], "headline": "Record Broken! {steps} Steps Is a New Monthly High", "deck": "The old record is said to be taking it graciously" },
+    { "id": "h-pb-2", "when": ["personalBest"], "headline": "Best Day in a Month: {steps} Steps Rewrite the Record Books", "deck": "Pip had to order a bigger notebook" },
+
+    { "id": "h-week-1", "when": ["goalMet", "bestOfWeek"], "headline": "Best Day of the Week! {steps} Steps Top the Charts", "deck": "No other day came close, analysts confirm" },
+    { "id": "h-week-2", "when": ["bestOfWeek"], "headline": "{weekday} Crowned Champion of the Week", "deck": "{steps} steps, and the other six days are reviewing the tape" },
+
+    { "id": "h-big-1", "when": ["goalMet", "bigDay"], "headline": "{steps} Steps: Local Legs Request Vacation Days", "deck": "HR is reviewing the paperwork" },
+    { "id": "h-big-2", "when": ["bigDay"], "headline": "Walker Covers {miles} Miles; Maps Struggle to Keep Up", "deck": "{steps} steps in a single {weekday}" },
+
+    { "id": "h-streak-1", "when": ["goalMet", "streak"], "headline": "{streak} Days Strong: Streak Continues, Calendar Impressed", "deck": "Another {steps} steps keeps the run alive" },
+    { "id": "h-streak-2", "when": ["goalMet", "streak"], "headline": "Day {streak} of the Streak: Nobody Can Stop This Walker", "deck": "Sources say nobody has really tried" },
+
+    { "id": "h-met-1", "when": ["goalMet"], "headline": "Goal Reached: {steps} Steps and Not One Complaint", "deck": "Well, maybe one. About the hill." },
+    { "id": "h-met-2", "when": ["goalMet"], "headline": "Another Day, Another {goal}: Walker Makes It Look Easy", "deck": "{steps} steps logged by the end of {weekday}" },
+    { "id": "h-met-3", "when": ["goalMet"], "headline": "Mission Accomplished: {steps} Steps on {weekday}", "deck": "Pip celebrated with a small, dignified hop" },
+    { "id": "h-met-4", "when": ["goalMet"], "headline": "Pip Confirms: {weekday} Was a {steps}-Step Kind of Day", "deck": "The goal of {goal} was cleared by {over}" },
+
+    { "id": "h-stairs-1", "when": ["stairs"], "headline": "Stairs Climbed {flights} Times; Elevator Feels Left Out", "deck": "{steps} steps on {weekday}, several of them uphill" },
+    { "id": "h-late-1", "when": ["lateNight"], "headline": "Late-Night Steps Spark Kitchen Investigation", "deck": "{lateSteps} steps after 10 PM, and the cookie jar has questions" },
+
+    { "id": "h-rest-1", "when": ["restDay"], "headline": "Rest Day! Walker Puts Feet Up, Streak Stays Safe", "deck": "{steps} steps, and not one of them was required" },
+    { "id": "h-rest-2", "when": ["restDay"], "headline": "Day Off Edition: Pip Brings Tea, Legs Applaud", "deck": "A scheduled rest day, taken very seriously" },
+    { "id": "h-rest-3", "when": ["restDay", "goalMet"], "headline": "Walker Takes Rest Day, Walks {steps} Steps Anyway", "deck": "Experts are unsure what 'rest' means anymore" },
+
+    { "id": "h-down-1", "when": ["goalMissed", "downBig"], "headline": "Quiet {weekday} as Walker Takes It Easy; Couch Thrilled", "deck": "{steps} steps, down {change} from the day before" },
+    { "id": "h-down-2", "when": ["goalMissed", "downBig"], "headline": "Slow Day on Main Street; Experts Predict a Comeback", "deck": "{steps} steps after a busy {prevWeekday}" },
+
+    { "id": "h-close-1", "when": ["goalMissed", "close"], "headline": "So Close! Walker Finishes Just {stepsShort} Steps Shy of Goal", "deck": "Tomorrow's edition is wide open" },
+    { "id": "h-close-2", "when": ["goalMissed", "close"], "headline": "Photo Finish: {steps} Steps, Goal Escapes by a Whisker", "deck": "Officials have reviewed the footage. It was {stepsShort} steps." },
+
+    { "id": "h-miss-1", "when": ["goalMissed"], "headline": "{steps} Steps and a Lot of Sitting; Chair Calls It a Great Day", "deck": "The goal of {goal} will have to wait" },
+    { "id": "h-miss-2", "when": ["goalMissed"], "headline": "Walker Saves Energy for Tomorrow, Sources Say", "deck": "{steps} steps on a calm {weekday}" },
+    { "id": "h-miss-3", "when": ["goalMissed"], "headline": "Steady {weekday}: {steps} Steps on the Board", "deck": "{stepsShort} more would have made the front page shine" },
+
+    { "id": "h-low-1", "when": ["lowDay"], "headline": "Rumors of a Walk Remain Unconfirmed", "deck": "Only {steps} steps reported; sources blame the couch" },
+    { "id": "h-low-2", "when": ["lowDay"], "headline": "Shoes Spend Quiet Day by the Door", "deck": "{steps} steps on {weekday}. The shoes are not upset. Probably." },
+
+    { "id": "h-any-1", "when": [], "headline": "{steps} Steps Logged; Pip Files His Report", "deck": "About {miles} miles on {weekday}" },
+    { "id": "h-any-2", "when": [], "headline": "The Numbers Are In: {steps} Steps on {weekday}", "deck": "Pip has double-checked them twice" },
+    { "id": "h-any-3", "when": [], "headline": "Walker Covers {miles} Miles; Map Updated Accordingly", "deck": "{steps} steps from start to finish" }
+  ],
+
+  "stories": [
+    { "id": "s-first", "when": ["firstDay"], "paragraphs": ["Welcome to the newsroom. Every morning, this page tells the story of your walking the day before.", "Hit your goal of {goal} steps and tomorrow's front page goes to print. Pip will be watching."] },
+    { "id": "s-up", "when": ["goalMet", "upBig"], "paragraphs": ["{weekday} brought {steps} steps, {change} more than {prevWeekday} and {over} past the goal.", "Officials credit an early start. A second lap around the block \"may have been showing off,\" sources say."] },
+    { "id": "s-pb", "when": ["personalBest"], "paragraphs": ["With {steps} steps, {weekday} became the best day of the past month.", "Pip has framed the number and hung it in the newsroom, next to his favorite breadcrumb."] },
+    { "id": "s-streak", "when": ["goalMet", "streak"], "paragraphs": ["Our reporter walked {steps} steps on {weekday}, clearing the {goal}-step goal once again.", "The streak now stands at {streak} days. The calendar is running out of gold stars."] },
+    { "id": "s-met", "when": ["goalMet"], "paragraphs": ["Our reporter walked {steps} steps on {weekday}, clearing the {goal}-step goal by {over}.", "No hills were harmed. Pip celebrated with a short, dignified flap."] },
+    { "id": "s-rest", "when": ["restDay"], "paragraphs": ["{weekday} was a scheduled rest day, and our reporter took it seriously: {steps} steps, zero guilt.", "The streak is safe. Legs report feeling \"very appreciated.\""] },
+    { "id": "s-close", "when": ["goalMissed", "close"], "paragraphs": ["{weekday} wrapped up at {steps} steps, only {stepsShort} short of the goal.", "A walk to the mailbox and back would have done it. Pip has made a note."] },
+    { "id": "s-miss", "when": ["goalMissed"], "paragraphs": ["{weekday} wrapped up at {steps} steps, {stepsShort} short of the {goal}-step goal.", "Even great walkers have quiet days. Tomorrow's paper is still unwritten."] },
+    { "id": "s-any", "when": [], "paragraphs": ["{steps} steps were logged on {weekday}, about {miles} miles in all.", "Pip has filed the numbers and will keep an eye on tomorrow."] }
+  ],
+
+  "gossip": [
+    { "id": "g-stairs", "when": ["stairs"], "headline": "Walker Spotted on the Stairs {flights} Times!", "tagline": "the elevator is not taking it well", "body": "\"We had something special,\" the elevator told Pip, doors trembling. \"Now I'm just a broom closet with buttons.\"" },
+    { "id": "g-late", "when": ["lateNight"], "headline": "Midnight Rendezvous!", "tagline": "{lateSteps} steps after 10 PM", "body": "Witnesses place our walker in the kitchen. The cheesecake has not been found." },
+    { "id": "g-still", "when": ["stillLong"], "headline": "The Couch Speaks Out", "tagline": "\"{stillHours} hours. Not one step. I felt used.\"", "body": "The couch says it is \"just happy to help\" and is open to future collaborations." },
+    { "id": "g-up", "when": ["goalMet", "upBig"], "headline": "Sneakers Seen Celebrating Downtown", "tagline": "the left one says it carried the team", "body": "The right sneaker declined to comment but was seen doing a small victory lap." },
+    { "id": "g-week", "when": ["bestOfWeek"], "headline": "Is It a Comeback? Insiders Say Yes", "tagline": "best day of the week, by a mile", "body": "Sources close to the walker say this is \"only the beginning.\" The couch is nervous." },
+    { "id": "g-streak", "when": ["streak"], "headline": "Calendar Gushes Over {streak}-Day Streak", "tagline": "\"I've never felt so checked off\"", "body": "The calendar is reportedly considering a commemorative sticker." },
+    { "id": "g-rest", "when": ["restDay"], "headline": "Rest Day Scandal: Walker Does Absolutely Nothing", "tagline": "and looks great doing it", "body": "Paparazzi report a blanket, a show and a very relaxed pair of feet." },
+    { "id": "g-miss", "when": ["goalMissed"], "headline": "Couch and Walker: Back Together?", "tagline": "the pair were seen cuddling until late", "body": "Friends say the reunion is \"just for today.\" The sneakers are waiting by the door." },
+    { "id": "g-low", "when": ["lowDay"], "headline": "Where Were You, Walker?", "tagline": "the sidewalk wants answers", "body": "The sidewalk says it is \"not mad, just disappointed,\" and hopes to see you soon." },
+    { "id": "g-any-1", "when": [], "headline": "Shoe Drama!", "tagline": "the left sneaker feels overworked", "body": "The right sneaker is staying out of it. Laces were unavailable for comment." },
+    { "id": "g-any-2", "when": [], "headline": "The Hill Breaks Its Silence", "tagline": "\"I'm just a hill. Please stop judging me.\"", "body": "The hill asks for privacy and gentler walking shoes." },
+    { "id": "g-any-3", "when": [], "headline": "Pigeon Reporter Caught Napping on the Job", "tagline": "sources: \"he deserved it\"", "body": "Pip denies everything and insists he was \"resting his eyes for journalism.\"" }
+  ],
+
+  "comics": [
+    { "id": "c-met-1", "when": ["goalMet"], "panels": [
+      { "caption": "Only {prevSteps} the day before? Not today!", "scene": "shoes" },
+      { "caption": "Hill. Hill again. Why is it always hill?", "scene": "hill" },
+      { "caption": "{steps}! I am basically an athlete.", "scene": "couch" } ] },
+    { "id": "c-met-2", "when": ["goalMet"], "panels": [
+      { "caption": "Sunrise walk. Very majestic.", "scene": "sunrise" },
+      { "caption": "Stairs? I eat stairs for breakfast.", "scene": "stairs" },
+      { "caption": "{steps} steps. Where is my trophy?", "scene": "trophy" } ] },
+    { "id": "c-miss-1", "when": ["goalMissed"], "panels": [
+      { "caption": "Big plans today!", "scene": "shoes" },
+      { "caption": "Oh no. Rain.", "scene": "rain" },
+      { "caption": "{steps} steps is still steps.", "scene": "couch" } ] },
+    { "id": "c-miss-2", "when": ["goalMissed"], "panels": [
+      { "caption": "Just one more episode…", "scene": "couch" },
+      { "caption": "…and one more snack.", "scene": "fridge" },
+      { "caption": "Tomorrow. Tomorrow for sure.", "scene": "bed" } ] },
+    { "id": "c-rest-1", "when": ["restDay"], "panels": [
+      { "caption": "Rest day!", "scene": "bed" },
+      { "caption": "Snacks count as cardio, right?", "scene": "fridge" },
+      { "caption": "Legs recharged. Streak safe.", "scene": "couch" } ] },
+    { "id": "c-late-1", "when": ["lateNight"], "panels": [
+      { "caption": "Can't sleep.", "scene": "bed" },
+      { "caption": "The fridge is calling.", "scene": "fridge" },
+      { "caption": "{lateSteps} steps of pure snack.", "scene": "couch" } ] },
+    { "id": "c-any-1", "when": [], "panels": [
+      { "caption": "New day, new steps.", "scene": "sunrise" },
+      { "caption": "Hill spotted. Approaching carefully.", "scene": "hill" },
+      { "caption": "{steps} steps. Not bad, Pip.", "scene": "trophy" } ] }
+  ],
+
+  "earlyProof": [
+    { "id": "p-done", "when": ["done"], "text": "Goal Reached! Tomorrow's Front Page Is Printing" },
+    { "id": "p-done-2", "when": ["done", "evening"], "text": "{weekday} Ends in Triumph; Presses Are Rolling" },
+    { "id": "p-almost", "when": ["almost"], "text": "Just {stepsLeft} Steps From Glory" },
+    { "id": "p-morning-zero", "when": ["morning", "notStarted"], "text": "Paper Awaits Its First Step; Pip Taps His Watch" },
+    { "id": "p-morning-behind", "when": ["morning", "behind"], "text": "{weekday} Starts Slow, Pip Remains Hopeful" },
+    { "id": "p-morning-on", "when": ["morning", "onTrack"], "text": "Early Bird Logs {steps} Steps Before Lunch" },
+    { "id": "p-midday-behind", "when": ["midday", "behind"], "text": "Afternoon Comeback Expected, Sources Say" },
+    { "id": "p-midday-on", "when": ["midday", "onTrack"], "text": "{weekday} Picks Up Speed, Pip Hopeful" },
+    { "id": "p-evening-behind", "when": ["evening", "behind"], "text": "Evening Walk Could Still Save the Front Page" },
+    { "id": "p-evening-on", "when": ["evening", "onTrack"], "text": "Late Push Puts Goal Within Reach" },
+    { "id": "p-rest", "when": ["restDay"], "text": "Rest Day in Progress; Pip Fluffs the Pillows" },
+    { "id": "p-any", "when": [], "text": "Story Developing: {steps} Steps and Counting" }
+  ]
+}

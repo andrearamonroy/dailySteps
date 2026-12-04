@@ -3,7 +3,7 @@
 //  dailySteps v2
 //
 //  The v2 app shell: the paper drops in, then three sections behind a newspaper-style tab bar.
-//  Round 1 shows placeholders; later rounds replace each placeholder with its real screen.
+//  Each tab shows its real screen as it is built; the rest show placeholders.
 //
 
 import SwiftUI
@@ -55,7 +55,7 @@ struct RootTabView: View {
             ZStack {
                 switch selection {
                 case .frontPage:
-                    SectionPlaceholder(section: "Front Page", note: "Round 2 builds the front page here.")
+                    FrontPageScreen()
                 case .archive:
                     SectionPlaceholder(section: "The Archive", note: "Round 4 builds This Week and By Month here.")
                 case .me:
