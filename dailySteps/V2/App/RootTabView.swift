@@ -57,7 +57,7 @@ struct RootTabView: View {
                 case .frontPage:
                     FrontPageScreen()
                 case .archive:
-                    SectionPlaceholder(section: "The Archive", note: "Round 4 builds This Week and By Month here.")
+                    ArchiveScreen()
                 case .me:
                     MeScreen()
                 }

@@ -29,7 +29,7 @@ struct FrontPageScreen: View {
                 case .goal:
                     GoalView(backTitle: "Front Page")
                 case .gossip:
-                    SectionPlaceholder(section: "The Gossip Column", note: "Round 4 builds the full gossip page here.")
+                    GossipView(edition: viewModel?.edition)
                 }
             }
         }
