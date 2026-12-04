@@ -42,7 +42,7 @@ protocol GoalStoring: AnyObject {
 }
 
 /// Name and onboarding state. Your real version uses the existing App Group keys
-/// (the username key from WelcomeView, "hasCompletedOnboarding").
+/// (the "username" key v1 used, "hasCompletedOnboarding").
 protocol ProfileStoring: AnyObject {
     var name: String { get }
     var joinedDate: Date { get }

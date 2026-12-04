@@ -228,6 +228,61 @@ struct RestDaysSection: View {
 
 // MARK: - Goal history
 
+/// The goal history chart before there's a week of steps: your goal as a dashed line,
+/// a faint sketch of where your weekly average will go, and a note from the editor.
+struct GhostGoalChart: View {
+    let goal: Int
+
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            ZStack(alignment: .topLeading) {
+                // Your goal, across the middle
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: h * 0.38))
+                    path.addLine(to: CGPoint(x: w, y: h * 0.38))
+                }
+                .stroke(Paper.Ink.rose.opacity(0.8), style: StrokeStyle(lineWidth: 2.5, dash: [6, 4]))
+                Text("\(goal.formatted()) goal")
+                    .font(Paper.Typeface.body(10, weight: .extraBold, relativeTo: .caption2))
+                    .foregroundStyle(Paper.Ink.rose)
+                    .position(x: w - 34, y: h * 0.38 - 10)
+
+                // Where your weekly average will be drawn
+                Path { path in
+                    let points: [CGFloat] = [0.72, 0.6, 0.66, 0.48, 0.54, 0.4, 0.44]
+                    for (index, y) in points.enumerated() {
+                        let point = CGPoint(x: w * CGFloat(index) / CGFloat(points.count - 1), y: h * y)
+                        if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
+                }
+                .stroke(Paper.Ink.faded.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 5]))
+
+                VStack(spacing: 4) {
+                    Text("Your line starts here")
+                        .font(Paper.Typeface.title(17))
+                        .foregroundStyle(Paper.Ink.ink)
+                    Text("After your first week of walks, Pip plots your weekly average against your goal.")
+                        .font(Paper.Typeface.body(12))
+                        .foregroundStyle(Paper.Ink.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Paper.Ink.paper))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Paper.Ink.ink, lineWidth: 1.2))
+                .padding(.horizontal, 24)
+                .frame(width: w, height: h * 0.62)
+                .offset(y: h * 0.38)
+            }
+        }
+        .overlay(alignment: .bottom) { ThinRule() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("No weekly averages yet. After your first week of walks, Pip plots your weekly average against your \(goal.formatted()) step goal.")
+    }
+}
+
 struct GoalHistorySection: View {
     let viewModel: ProfileViewModel
 
@@ -248,15 +303,20 @@ struct GoalHistorySection: View {
                 legendLine(color: Paper.Ink.rose, dashed: true, label: "Your goal")
             }
 
-            chart
-                .frame(height: 200)
+            if viewModel.weeks.isEmpty {
+                GhostGoalChart(goal: viewModel.goal)
+                    .frame(height: 200)
+            } else {
+                chart
+                    .frame(height: 200)
 
-            HStack(spacing: 14) {
-                (Text("\u{25B2} ").foregroundStyle(Paper.Ink.mintInk) + Text("raised: steps went up"))
-                (Text("\u{25BC} ").foregroundStyle(Paper.Ink.rose) + Text("lowered: steps went down"))
+                HStack(spacing: 14) {
+                    (Text("\u{25B2} ").foregroundStyle(Paper.Ink.mintInk) + Text("raised: steps went up"))
+                    (Text("\u{25BC} ").foregroundStyle(Paper.Ink.rose) + Text("lowered: steps went down"))
+                }
+                .font(Paper.Typeface.body(11, weight: .bold, relativeTo: .caption))
+                .foregroundStyle(Paper.Ink.inkSoft)
             }
-            .font(Paper.Typeface.body(11, weight: .bold, relativeTo: .caption))
-            .foregroundStyle(Paper.Ink.inkSoft)
 
             VStack(spacing: 0) {
                 ThinRule(color: Paper.Ink.ink, weight: 2)

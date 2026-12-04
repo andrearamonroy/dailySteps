@@ -98,12 +98,12 @@ final class OnboardingViewModel {
     /// New users: done with the intro. They never see the update welcome.
     func finishIntro() {
         model.profile.completeOnboarding()
-        model.profile.markWhatsNewSeen(version: V2Switch.whatsNewVersion)
+        model.profile.markWhatsNewSeen(version: WhatsNew.version)
     }
 
     /// Updating users: done with the update welcome.
     func finishWhatsNew() {
-        model.profile.markWhatsNewSeen(version: V2Switch.whatsNewVersion)
+        model.profile.markWhatsNewSeen(version: WhatsNew.version)
     }
 
     // MARK: - Update welcome text

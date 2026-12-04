@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-/// Entry point for v2, used by dailyStepsApp when V2Switch.isOn.
+/// The app's root view, used by dailyStepsApp.
 /// Decides what to show: the intro for new users, the "Extra! Extra!" welcome once for
 /// people updating from v1, then the paper itself.
 struct V2RootView: View {
@@ -24,7 +24,7 @@ struct V2RootView: View {
         Group {
             if !model.profile.hasCompletedOnboarding {
                 OnboardingFlow()
-            } else if model.profile.lastSeenWhatsNewVersion != V2Switch.whatsNewVersion {
+            } else if model.profile.lastSeenWhatsNewVersion != WhatsNew.version {
                 WhatsNewView()
             } else {
                 RootTabView()

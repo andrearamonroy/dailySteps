@@ -93,6 +93,9 @@ final class ArchiveViewModel {
     private var previousWeek: [DaySummary] { Array(completed.dropLast(7).suffix(7)) }
 
     var weekTotal: Int { thisWeek.map(\.steps).reduce(0, +) }
+
+    /// False until at least one day this week has steps: the Archive shows its empty state.
+    var hasWeekHistory: Bool { thisWeek.contains { $0.steps > 0 } }
     private var previousWeekTotal: Int { previousWeek.map(\.steps).reduce(0, +) }
 
     var weekRangeText: String {
@@ -256,10 +259,22 @@ final class ArchiveViewModel {
 
     var monthHeadline: String {
         let total = monthDays.map(\.steps).reduce(0, +)
-        guard total > 0 else { return "A Quiet Month in the Archive" }
+        guard total > 0 else {
+            return "The \(monthStart.formatted(.dateTime.month(.wide))) Archive Awaits Its First Edition"
+        }
         let miles = Int((Double(total) * DaySignals.milesPerStep).rounded())
         let month = monthStart.formatted(.dateTime.month(.wide))
         return "Walker Covers \(miles) Miles in \(month)"
+    }
+
+    /// False until at least one day this month has steps: the month shows its empty state.
+    var hasMonthHistory: Bool { monthDays.contains { $0.steps > 0 } }
+
+    var monthEmptyMessage: String {
+        let isThisMonth = Calendar.current.isDate(monthStart, equalTo: Date(), toGranularity: .month)
+        return isThisMonth
+            ? "No back issues on file yet. Every day you walk prints a front page, and it lands here the next morning. Tap any day to reread it."
+            : "No back issues on file for \(monthStart.formatted(.dateTime.month(.wide))). Pip checked twice."
     }
 
     var topStories: [TopStory] {

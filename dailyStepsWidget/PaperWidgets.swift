@@ -191,7 +191,8 @@ private struct WidgetPip: View {
 // MARK: - Today's Edition
 
 struct PaperProgressWidget: Widget {
-    let kind = "v2.paper.progress"
+    // Same kind as the v1 widget, so widgets people already placed switch to the paper design.
+    let kind = "dailyStepsWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PaperProvider()) { entry in

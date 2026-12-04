@@ -30,7 +30,7 @@ struct PaperWidgetSnapshot: Codable, Equatable {
 @MainActor
 enum WidgetSnapshotWriter {
     static let storageKey = "v2.widget.snapshot"
-    static let widgetKinds = ["v2.paper.progress", "v2.paper.gossip"]
+    static let widgetKinds = ["dailyStepsWidget", "v2.paper.gossip"]
 
     private static let defaults = UserDefaults(suiteName: "group.com.andrearamonroy.dailySteps")
     private static var lastWritten: PaperWidgetSnapshot?

@@ -306,7 +306,7 @@ class HealthManager: ObservableObject {
         }
     }
 
-    /// Kept for v1's call in dailyStepsApp (saves when the app goes to the background).
+    /// Saves today's count to Core Data now.
     @MainActor
     func saveStepsForToday(stepCount: Int, context: NSManagedObjectContext) {
         upsertDay(date: Date(), steps: stepCount, context: context)
@@ -333,7 +333,7 @@ class HealthManager: ObservableObject {
     }
 }
 
-// MARK: - Steps for any date range (used by CloudKitManager in v1)
+// MARK: - Steps for any date range
 
 extension HealthManager {
     func getSteps(from startDate: Date, to endDate: Date, completion: @escaping (Int) -> Void) {
