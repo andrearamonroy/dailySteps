@@ -7,5 +7,13 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
+	<key>UIAppFonts</key>
+	<array>
+		<string>UnifrakturMaguntia-Book.ttf</string>
+		<string>DSFraunces-ExtraBold.ttf</string>
+		<string>DSFraunces-Italic.ttf</string>
+		<string>DSNunito-ExtraBold.ttf</string>
+		<string>PatrickHandSC-Regular.ttf</string>
+	</array>
 </dict>
 </plist>

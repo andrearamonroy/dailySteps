@@ -11,12 +11,14 @@ struct GossipView: View {
     let edition: Edition?
 
     @Environment(AppModel.self) private var model
+    @Environment(\.book) private var book
+    @Environment(\.dismiss) private var dismiss
     @State private var viewModel: GossipViewModel?
 
     var body: some View {
         Group {
             if let viewModel {
-                page(viewModel)
+                content(viewModel)
             } else {
                 Color.clear
             }
@@ -30,6 +32,29 @@ struct GossipView: View {
                 await created.load()
             }
         }
+    }
+
+    private func content(_ viewModel: GossipViewModel) -> some View {
+        ZStack {
+            page(viewModel)
+            if viewModel.showsVoteFiled, let pick = viewModel.pickText {
+                SuccessPopup(stamp: "Vote Filed",
+                             stampColor: Paper.Ink.lavenderInk,
+                             pipLook: .sunglasses,
+                             message: pick,
+                             note: viewModel.pickReply,
+                             backTitle: "Front Page",
+                             onBack: { goBack() },
+                             onStay: { withAnimation(.easeOut(duration: 0.2)) { viewModel.dismissVoteFiled() } })
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: viewModel.showsVoteFiled)
+    }
+
+    private func goBack() {
+        if let book { book.pop() } else { dismiss() }
     }
 
     private func page(_ viewModel: GossipViewModel) -> some View {
@@ -154,7 +179,6 @@ struct RumorMill: View {
 
             if let pickText = viewModel.pickText {
                 VStack(spacing: 8) {
-                    Stamp(text: "Vote Filed", color: Paper.Ink.lavenderInk, playsSound: false)
                     Text(pickText)
                         .font(Paper.Typeface.hand(19))
                         .foregroundStyle(Paper.Ink.ink)

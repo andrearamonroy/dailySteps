@@ -87,7 +87,6 @@ struct FrontPageView: View {
             HStack {
                 Text("\u{201C}ALL THE STEPS FIT TO PRINT\u{201D}")
                 Spacer()
-                Text("0 STEPS")
             }
             .font(Paper.Typeface.body(11, weight: .extraBold, relativeTo: .caption))
             .tracking(1)
@@ -164,7 +163,10 @@ struct TodayEditionBox: View {
             DoubleRule()
         }
         .onAppear { animateSteps(to: viewModel.todaySteps, fromZero: true) }
-        .onChange(of: viewModel.todaySteps) { _, newValue in animateSteps(to: newValue, fromZero: false) }
+        .onChange(of: viewModel.todaySteps) { _, newValue in
+            animateSteps(to: newValue, fromZero: false)
+            viewModel.publishWidgetSnapshot()
+        }
         .accessibilityElement(children: .contain)
     }
 

@@ -17,6 +17,8 @@ final class GossipViewModel {
     private let store: RumorMillStore
     private(set) var days: [DaySummary] = []
     private(set) var tomorrowPick: Bool?
+    /// True right after a vote, to show the "Vote Filed" popup.
+    private(set) var showsVoteFiled = false
 
     init(model: AppModel, edition: Edition?, store: RumorMillStore = .shared) {
         self.model = model
@@ -82,6 +84,11 @@ final class GossipViewModel {
     func vote(saysYes: Bool) {
         store.setPrediction(saysYes, for: Self.tomorrow)
         tomorrowPick = saysYes
+        showsVoteFiled = true
+    }
+
+    func dismissVoteFiled() {
+        showsVoteFiled = false
     }
 
     var pickText: String? {

@@ -34,6 +34,21 @@ final class FrontPageViewModel {
             joinedDate: model.profile.joinedDate
         )
         isLoading = false
+        publishWidgetSnapshot()
+    }
+
+    /// Hands today's paper to the widgets. Called after loading and as steps come in.
+    func publishWidgetSnapshot() {
+        WidgetSnapshotWriter.write(PaperWidgetSnapshot(
+            day: RumorMillStore.key(for: Date()),
+            goal: goal,
+            todaySteps: todaySteps,
+            earlyProof: earlyProof,
+            headline: edition?.headline ?? "",
+            gossipHeadline: edition?.gossip.headline ?? "",
+            streak: edition?.streak ?? 0,
+            issueNumber: edition?.issueNumber ?? 1
+        ))
     }
 
     // MARK: - Masthead

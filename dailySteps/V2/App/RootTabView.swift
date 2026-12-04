@@ -13,6 +13,7 @@ import SwiftUI
 /// people updating from v1, then the paper itself.
 struct V2RootView: View {
     @State private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
 
     init(model: AppModel = .preview()) {
         FontRegistrar.registerAll()
@@ -32,6 +33,13 @@ struct V2RootView: View {
         .environment(model)
         .animation(.easeInOut(duration: 0.4), value: model.profile.hasCompletedOnboarding)
         .animation(.easeInOut(duration: 0.4), value: model.profile.lastSeenWhatsNewVersion)
+        // Widgets get today's paper on every launch, whichever screen opens first.
+        .task { await WidgetSnapshotWriter.publish(from: model) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await WidgetSnapshotWriter.publish(from: model) }
+            }
+        }
     }
 }
 

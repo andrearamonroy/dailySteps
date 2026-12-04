@@ -184,53 +184,11 @@ struct GoalApprovedPopup: View {
     let onBack: () -> Void
     let onStay: () -> Void
 
-    @State private var isShown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.35)
-                .ignoresSafeArea()
-                .onTapGesture(perform: onStay)
-                .accessibilityHidden(true)
-
-            VStack(spacing: 14) {
-                PipView(size: 64)
-                Stamp(text: "Goal Approved: \(goal.formatted())")
-                Text("Tomorrow's paper goes to print at \(goal.formatted()) steps.")
-                    .font(Paper.Typeface.italic(15))
-                    .foregroundStyle(Paper.Ink.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Logged in your goal history on the Press Pass.")
-                    .font(Paper.Typeface.body(12))
-                    .foregroundStyle(Paper.Ink.inkSoft)
-                    .multilineTextAlignment(.center)
-                Button("Back to the \(backTitle.lowercased())", action: onBack)
-                    .buttonStyle(PrimaryPaperButtonStyle(sound: .rustle))
-                    .padding(.top, 4)
-                Button(action: onStay) {
-                    Text("Stay on this page")
-                        .font(Paper.Typeface.italicBold(14))
-                        .underline()
-                        .foregroundStyle(Paper.Ink.ink)
-                        .frame(minHeight: 36)
-                }
-                .buttonStyle(PressButtonStyle())
-            }
-            .padding(22)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Paper.Ink.paper))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Paper.Ink.ink, lineWidth: 1.5))
-            .shadow(color: Paper.Ink.ink.opacity(0.2), radius: 16, y: 6)
-            .padding(.horizontal, 28)
-            .scaleEffect(isShown || reduceMotion ? 1 : 0.9)
-            .opacity(isShown || reduceMotion ? 1 : 0)
-            .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isModal)
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) { isShown = true }
-        }
+        SuccessPopup(stamp: "Goal Approved: \(goal.formatted())",
+                     message: "Tomorrow's paper goes to print at \(goal.formatted()) steps.",
+                     note: "Logged in your goal history on the Press Pass.",
+                     backTitle: backTitle, onBack: onBack, onStay: onStay)
     }
 }
 
