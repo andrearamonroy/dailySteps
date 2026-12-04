@@ -112,7 +112,11 @@ class MainViewModel : ObservableObject {
                 }
                 .store(in: &cancellables)
         
-        requestNotificationPermission()
+        // v2 has its own notifications (PaperNotifications): one 7 AM paper and at most one
+        // evening nudge. v1's ten-a-day schedule only runs when v2 is off.
+        if !V2Switch.isOn {
+            requestNotificationPermission()
+        }
         
         CloudKitManager.setHealthManager(healthManager)
      

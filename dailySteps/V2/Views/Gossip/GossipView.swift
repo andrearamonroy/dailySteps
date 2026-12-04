@@ -11,7 +11,6 @@ struct GossipView: View {
     let edition: Edition?
 
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @State private var viewModel: GossipViewModel?
 
     var body: some View {
@@ -36,15 +35,7 @@ struct GossipView: View {
     private func page(_ viewModel: GossipViewModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Button {
-                    dismiss()
-                } label: {
-                    Label("Front Page", systemImage: "chevron.left")
-                        .font(Paper.Typeface.body(13, weight: .extraBold))
-                        .foregroundStyle(Paper.Ink.ink)
-                        .frame(minHeight: Paper.Space.tapTarget)
-                }
-                .buttonStyle(PressButtonStyle(sound: .rustle))
+                BackLink(title: "Front Page")
 
                 VStack(spacing: 4) {
                     Masthead(size: 22)

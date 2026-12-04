@@ -72,14 +72,36 @@ final class MockGoalStore: GoalStoring {
 
 @Observable
 final class MockProfileStore: ProfileStoring {
+    // Onboarding state is remembered between launches, so the intro and the
+    // update welcome behave like the real app while testing.
+    private static let defaults = UserDefaults.standard
+    private static let onboardedKey = "v2.mock.hasCompletedOnboarding"
+    private static let whatsNewKey = "v2.mock.lastSeenWhatsNewVersion"
+
     var name: String = "Andrea"
     var joinedDate: Date = Calendar.current.date(byAdding: .month, value: -3, to: Date()) ?? Date()
-    var hasCompletedOnboarding: Bool = true
-    var lastSeenWhatsNewVersion: String? = nil
+    var hasCompletedOnboarding: Bool = MockProfileStore.defaults.object(forKey: MockProfileStore.onboardedKey) as? Bool ?? true
+    var lastSeenWhatsNewVersion: String? = MockProfileStore.defaults.string(forKey: MockProfileStore.whatsNewKey)
 
     func setName(_ name: String) { self.name = name }
-    func completeOnboarding() { hasCompletedOnboarding = true }
-    func markWhatsNewSeen(version: String) { lastSeenWhatsNewVersion = version }
+
+    func completeOnboarding() {
+        hasCompletedOnboarding = true
+        Self.defaults.set(true, forKey: Self.onboardedKey)
+    }
+
+    func markWhatsNewSeen(version: String) {
+        lastSeenWhatsNewVersion = version
+        Self.defaults.set(version, forKey: Self.whatsNewKey)
+    }
+
+    /// Debug only: replay the intro as a brand-new user, or the update welcome as a v1 user.
+    func replay(asNewUser: Bool) {
+        lastSeenWhatsNewVersion = nil
+        Self.defaults.removeObject(forKey: Self.whatsNewKey)
+        hasCompletedOnboarding = !asNewUser
+        Self.defaults.set(!asNewUser, forKey: Self.onboardedKey)
+    }
 }
 
 @Observable

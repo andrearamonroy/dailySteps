@@ -9,14 +9,6 @@ import SwiftUI
 import BackgroundTasks
 import WidgetKit
 
-/// v2 switch. Debug builds (running from Xcode) open the new newspaper app;
-/// release builds keep shipping v1 until v2 is finished. Set to false to see v1 again.
-#if DEBUG
-private let showV2 = true
-#else
-private let showV2 = false
-#endif
-
 @main
 struct dailyStepsApp: App {
     let persistenceController = PersistenceController.shared
@@ -62,7 +54,7 @@ struct dailyStepsApp: App {
     var body: some Scene {
         
         WindowGroup {
-            if showV2 {
+            if V2Switch.isOn {  // see V2/App/V2Switch.swift
                 V2RootView()
             } else {
                 ZStack {

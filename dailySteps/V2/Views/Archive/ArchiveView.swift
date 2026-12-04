@@ -8,30 +8,24 @@
 import SwiftUI
 import Charts
 
+/// The Archive tab: pages turn with a page curl (see BookStack).
 struct ArchiveScreen: View {
+    var body: some View {
+        BookStack { ArchiveHome() }
+    }
+}
+
+struct ArchiveHome: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: ArchiveViewModel?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let viewModel {
-                    ArchiveView(viewModel: viewModel)
-                } else {
-                    Color.clear
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: ArchiveRoute.self) { route in
-                switch route {
-                case .day(let summary):
-                    if let edition = viewModel?.edition(for: summary) {
-                        PastEditionView(edition: edition, summary: summary)
-                    } else {
-                        SectionPlaceholder(section: "The Archive", note: "This paper is still at the printer.")
-                    }
-                }
+        Group {
+            if let viewModel {
+                ArchiveView(viewModel: viewModel)
+            } else {
+                Paper.Ink.paper.ignoresSafeArea()
             }
         }
         .task {
@@ -49,8 +43,21 @@ struct ArchiveScreen: View {
     }
 }
 
-enum ArchiveRoute: Hashable {
-    case day(DaySummary)
+/// Opens a past day's front page with a page turn.
+struct ArchiveDayLink<Label: View>: View {
+    let summary: DaySummary
+    let viewModel: ArchiveViewModel
+    @ViewBuilder let label: () -> Label
+    @Environment(\.book) private var book
+
+    var body: some View {
+        Button {
+            guard let edition = viewModel.edition(for: summary) else { return }
+            book?.push { PastEditionView(edition: edition, summary: summary) }
+        } label: {
+            label()
+        }
+    }
 }
 
 struct ArchiveView: View {
@@ -163,7 +170,7 @@ struct WeekReview: View {
                 .padding(.top, 18)
             ForEach(viewModel.weekBars) { bar in
                 if let summary = viewModel.days.first(where: { $0.date == bar.date }) {
-                    NavigationLink(value: ArchiveRoute.day(summary)) {
+                    ArchiveDayLink(summary: summary, viewModel: viewModel) {
                         HeadlineRow(label: bar.label.uppercased(),
                                     headline: viewModel.edition(for: summary)?.headline ?? "",
                                     value: bar.steps.formatted(),
@@ -263,7 +270,7 @@ struct MonthReview: View {
                         .foregroundStyle(Paper.Ink.inkQuiet)
                 }
                 ForEach(viewModel.monthCells) { cell in
-                    MonthDayCell(cell: cell)
+                    MonthDayCell(cell: cell, viewModel: viewModel)
                 }
             }
             .padding(.top, 12)
@@ -287,7 +294,7 @@ struct MonthReview: View {
                 SectionHeader(title: "Top Stories of the Month", label: "Section A")
                     .padding(.top, 16)
                 ForEach(Array(viewModel.topStories.enumerated()), id: \.element.id) { index, story in
-                    NavigationLink(value: ArchiveRoute.day(story.summary)) {
+                    ArchiveDayLink(summary: story.summary, viewModel: viewModel) {
                         HeadlineRow(label: "\(index + 1)",
                                     headline: story.headline,
                                     value: story.summary.date.formatted(.dateTime.month(.abbreviated).day()).uppercased(),
@@ -340,11 +347,12 @@ struct MonthReview: View {
 /// One day in the month grid: a tiny newspaper, tinted by how much you walked.
 struct MonthDayCell: View {
     let cell: ArchiveViewModel.MonthCell
+    let viewModel: ArchiveViewModel
 
     var body: some View {
         if let dayNumber = cell.dayNumber {
             if let summary = cell.summary {
-                NavigationLink(value: ArchiveRoute.day(summary)) {
+                ArchiveDayLink(summary: summary, viewModel: viewModel) {
                     tile(dayNumber: dayNumber)
                 }
                 .buttonStyle(PressButtonStyle(sound: .rustle))

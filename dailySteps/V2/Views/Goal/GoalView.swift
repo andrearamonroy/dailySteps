@@ -14,6 +14,7 @@ struct GoalView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.book) private var book
     @State private var viewModel: GoalViewModel?
 
     var body: some View {
@@ -35,6 +36,10 @@ struct GoalView: View {
         }
     }
 
+    private func goBack() {
+        if let book { book.pop() } else { dismiss() }
+    }
+
     private func content(_ viewModel: GoalViewModel) -> some View {
         ZStack {
             page(viewModel)
@@ -42,7 +47,7 @@ struct GoalView: View {
                 GoalApprovedPopup(
                     goal: viewModel.draftGoal,
                     backTitle: backTitle,
-                    onBack: { dismiss() },
+                    onBack: { goBack() },
                     onStay: { withAnimation(.easeOut(duration: 0.2)) { viewModel.dismissApproval() } }
                 )
                 .transition(.opacity)
@@ -55,15 +60,7 @@ struct GoalView: View {
     private func page(_ viewModel: GoalViewModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Button {
-                    dismiss()
-                } label: {
-                    Label(backTitle, systemImage: "chevron.left")
-                        .font(Paper.Typeface.body(13, weight: .extraBold))
-                        .foregroundStyle(Paper.Ink.ink)
-                        .frame(minHeight: Paper.Space.tapTarget)
-                }
-                .buttonStyle(PressButtonStyle(sound: .rustle))
+                BackLink(title: backTitle)
 
                 VStack(spacing: 6) {
                     Masthead(size: 30)

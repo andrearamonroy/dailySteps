@@ -11,8 +11,6 @@ struct PastEditionView: View {
     let edition: Edition
     let summary: DaySummary
 
-    @Environment(\.dismiss) private var dismiss
-
     private var printedOn: Date {
         Calendar.current.date(byAdding: .day, value: 1, to: summary.date) ?? summary.date
     }
@@ -20,15 +18,7 @@ struct PastEditionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Button {
-                    dismiss()
-                } label: {
-                    Label("The Archive", systemImage: "chevron.left")
-                        .font(Paper.Typeface.body(13, weight: .extraBold))
-                        .foregroundStyle(Paper.Ink.ink)
-                        .frame(minHeight: Paper.Space.tapTarget)
-                }
-                .buttonStyle(PressButtonStyle(sound: .rustle))
+                BackLink(title: "The Archive")
 
                 VStack(spacing: 6) {
                     Kicker(text: "Back issue", color: Paper.Ink.inkQuiet)

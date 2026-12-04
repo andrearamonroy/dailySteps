@@ -8,8 +8,9 @@
 
 import SwiftUI
 
-/// Entry point for v2. Not wired into dailyStepsApp yet, so v1 keeps running unchanged.
-/// Try it in the canvas with the "v2 app" preview at the bottom of this file.
+/// Entry point for v2, used by dailyStepsApp when V2Switch.isOn.
+/// Decides what to show: the intro for new users, the "Extra! Extra!" welcome once for
+/// people updating from v1, then the paper itself.
 struct V2RootView: View {
     @State private var model: AppModel
 
@@ -19,8 +20,18 @@ struct V2RootView: View {
     }
 
     var body: some View {
-        RootTabView()
-            .environment(model)
+        Group {
+            if !model.profile.hasCompletedOnboarding {
+                OnboardingFlow()
+            } else if model.profile.lastSeenWhatsNewVersion != V2Switch.whatsNewVersion {
+                WhatsNewView()
+            } else {
+                RootTabView()
+            }
+        }
+        .environment(model)
+        .animation(.easeInOut(duration: 0.4), value: model.profile.hasCompletedOnboarding)
+        .animation(.easeInOut(duration: 0.4), value: model.profile.lastSeenWhatsNewVersion)
     }
 }
 
@@ -49,6 +60,8 @@ struct RootTabView: View {
     @State private var selection: PaperTab = .frontPage
     @State private var hasLanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         VStack(spacing: 0) {
@@ -82,6 +95,31 @@ struct RootTabView: View {
                 SoundService.shared.play(.rustle)
             }
         }
+        .task { await refreshNotifications() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await refreshNotifications() }
+            }
+        }
+    }
+
+    /// Re-plans the 7 AM papers (with today's real headline) and tonight's nudge.
+    private func refreshNotifications() async {
+        let days = await model.steps.recentDays(count: 30)
+        let goals = model.goals
+        let headline = EditionEngine.shared.makeEdition(
+            days: days,
+            goal: goals.dailyGoal,
+            restWeekdays: goals.restWeekdays,
+            joinedDate: model.profile.joinedDate
+        )?.headline
+        let weekday = Calendar.current.component(.weekday, from: Date())
+        await PaperNotifications.shared.refresh(
+            todayHeadline: headline,
+            todaySteps: model.steps.todaySteps,
+            goal: goals.dailyGoal,
+            isRestDay: goals.restWeekdays.contains(weekday)
+        )
     }
 }
 

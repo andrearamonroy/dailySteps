@@ -8,29 +8,25 @@
 
 import SwiftUI
 
-/// Builds the view model from the app's data and hosts the page in a NavigationStack.
+/// The Front Page tab: pages turn with a page curl (see BookStack).
 struct FrontPageScreen: View {
+    var body: some View {
+        BookStack { FrontPageHome() }
+    }
+}
+
+/// Builds the view model from the app's data and shows the page.
+struct FrontPageHome: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: FrontPageViewModel?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let viewModel {
-                    FrontPageView(viewModel: viewModel)
-                } else {
-                    Color.clear
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: FrontPageRoute.self) { route in
-                switch route {
-                case .goal:
-                    GoalView(backTitle: "Front Page")
-                case .gossip:
-                    GossipView(edition: viewModel?.edition)
-                }
+        Group {
+            if let viewModel {
+                FrontPageView(viewModel: viewModel)
+            } else {
+                Paper.Ink.paper.ignoresSafeArea()
             }
         }
         .task {
@@ -47,10 +43,6 @@ struct FrontPageScreen: View {
             }
         }
     }
-}
-
-enum FrontPageRoute: Hashable {
-    case goal, gossip
 }
 
 struct FrontPageView: View {
@@ -73,7 +65,7 @@ struct FrontPageView: View {
                     }
                     SportsAndStreak(viewModel: viewModel)
                         .padding(.top, 18)
-                    GossipTeaser(gossip: edition.gossip)
+                    GossipTeaser(edition: edition)
                         .padding(.top, 18)
                 } else if !viewModel.isLoading {
                     Text("Tomorrow is your first full edition. Keep walking!")
@@ -115,6 +107,7 @@ struct FrontPageView: View {
 
 struct TodayEditionBox: View {
     let viewModel: FrontPageViewModel
+    @Environment(\.book) private var book
     @State private var shownSteps = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -157,14 +150,16 @@ struct TodayEditionBox: View {
 
             HStack {
                 Spacer()
-                NavigationLink(value: FrontPageRoute.goal) {
+                Button {
+                    book?.push { GoalView(backTitle: "Front Page") }
+                } label: {
                     Text("Change your goal, continued on A2 \u{2192}")
                         .font(Paper.Typeface.italicBold(13))
                         .underline()
                         .foregroundStyle(Paper.Ink.ink)
                         .frame(minHeight: 32)
                 }
-                .buttonStyle(PressButtonStyle(sound: .rustle))
+                .buttonStyle(PressButtonStyle())
             }
             DoubleRule()
         }
@@ -329,10 +324,15 @@ struct SportsAndStreak: View {
 // MARK: - Gossip teaser
 
 struct GossipTeaser: View {
-    let gossip: GossipItem
+    let edition: Edition
+    @Environment(\.book) private var book
+
+    private var gossip: GossipItem { edition.gossip }
 
     var body: some View {
-        NavigationLink(value: FrontPageRoute.gossip) {
+        Button {
+            book?.push { GossipView(edition: edition) }
+        } label: {
             VStack(alignment: .leading, spacing: 10) {
                 DoubleRule()
                 HStack(alignment: .firstTextBaseline) {
@@ -364,7 +364,7 @@ struct GossipTeaser: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressButtonStyle(sound: .rustle))
+        .buttonStyle(PressButtonStyle())
         .accessibilityLabel("Gossip column: \(gossip.headline). Read the full story.")
     }
 }

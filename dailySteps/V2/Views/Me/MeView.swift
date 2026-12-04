@@ -8,24 +8,23 @@
 import SwiftUI
 import Charts
 
+/// The Me tab: pages turn with a page curl (see BookStack).
 struct MeScreen: View {
+    var body: some View {
+        BookStack { MeHome() }
+    }
+}
+
+struct MeHome: View {
     @Environment(AppModel.self) private var model
     @State private var viewModel: ProfileViewModel?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let viewModel {
-                    MeView(viewModel: viewModel)
-                } else {
-                    Color.clear
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: MeRoute.self) { route in
-                switch route {
-                case .goal: GoalView(backTitle: "Press Pass")
-                }
+        Group {
+            if let viewModel {
+                MeView(viewModel: viewModel)
+            } else {
+                Paper.Ink.paper.ignoresSafeArea()
             }
         }
         .task {
@@ -38,12 +37,9 @@ struct MeScreen: View {
     }
 }
 
-enum MeRoute: Hashable {
-    case goal
-}
-
 struct MeView: View {
     let viewModel: ProfileViewModel
+    @Environment(\.book) private var book
 
     var body: some View {
         ScrollView {
@@ -65,6 +61,11 @@ struct MeView: View {
 
                 GoalHistorySection(viewModel: viewModel)
                     .padding(.top, 20)
+
+                #if DEBUG
+                DebugReplaySection()
+                    .padding(.top, 24)
+                #endif
             }
             .padding(.horizontal, Paper.Space.pageSide)
             .padding(.top, 14)
@@ -98,7 +99,9 @@ struct MeView: View {
                 }
                 .accessibilityElement(children: .combine)
                 Spacer()
-                NavigationLink(value: MeRoute.goal) {
+                Button {
+                    book?.push { GoalView(backTitle: "Press Pass") }
+                } label: {
                     Text("Edit goal")
                         .font(Paper.Typeface.italicBold(14))
                         .foregroundStyle(Paper.Ink.ink)
@@ -112,6 +115,27 @@ struct MeView: View {
         }
     }
 }
+
+#if DEBUG
+/// Debug builds only: replay the intro or the update welcome while testing.
+struct DebugReplaySection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let mock = model.profile as? MockProfileStore {
+            VStack(alignment: .leading, spacing: 8) {
+                Kicker(text: "Testing only", color: Paper.Ink.inkQuiet)
+                HStack(spacing: 8) {
+                    Button("Replay intro") { mock.replay(asNewUser: true) }
+                        .buttonStyle(ChipButtonStyle(isSelected: false))
+                    Button("Replay update welcome") { mock.replay(asNewUser: false) }
+                        .buttonStyle(ChipButtonStyle(isSelected: false))
+                }
+            }
+        }
+    }
+}
+#endif
 
 // MARK: - Press Pass card
 
