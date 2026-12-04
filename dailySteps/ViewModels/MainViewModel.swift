@@ -71,9 +71,7 @@ class MainViewModel : ObservableObject {
     init(){
 
         
-#if DEBUG
-CloudKitManager.shared.uploadAllIcons()
-#endif
+// v2: removed the DEBUG uploadAllIcons() call that ran on every debug launch.
         
         self.healthManager = HealthManager(goalProvider: { [weak self] in
                    self?.stepGoal ?? 0

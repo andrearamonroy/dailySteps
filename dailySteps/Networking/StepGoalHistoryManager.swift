@@ -20,6 +20,12 @@ class StepGoalHistoryManager : ObservableObject {
     @Published private(set) var stepGoalHistory : [StepGoalChange] = []
     
     private let stepGoalHistoryKey = "stepGoalHistoryKey"
+
+    // v2 fix: load saved history on launch. Before, loadHistory() was never called,
+    // so the list started empty every time the app opened.
+    init() {
+        loadHistory()
+    }
     
     
     //Add a new step goal change

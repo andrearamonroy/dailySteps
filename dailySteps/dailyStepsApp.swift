@@ -9,6 +9,14 @@ import SwiftUI
 import BackgroundTasks
 import WidgetKit
 
+/// v2 switch. Debug builds (running from Xcode) open the new newspaper app;
+/// release builds keep shipping v1 until v2 is finished. Set to false to see v1 again.
+#if DEBUG
+private let showV2 = true
+#else
+private let showV2 = false
+#endif
+
 @main
 struct dailyStepsApp: App {
     let persistenceController = PersistenceController.shared
@@ -54,36 +62,40 @@ struct dailyStepsApp: App {
     var body: some Scene {
         
         WindowGroup {
-            ZStack {
-                // Your existing code — unchanged
+            if showV2 {
+                V2RootView()
+            } else {
                 ZStack {
-                    if hasCompletedOnboarding {
-                        HomeView()
-                            .environmentObject(mainViewModel)
-                            .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                            .environmentObject(appState)
-                            .onAppear {
-                                mainViewModel.appState = appState  
-                            }
-                    } else {
-                        WelcomeView(hasCompletedOnboarding: $hasCompletedOnboarding)
+                    // Your existing code — unchanged
+                    ZStack {
+                        if hasCompletedOnboarding {
+                            HomeView()
+                                .environmentObject(mainViewModel)
+                                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                                .environmentObject(appState)
+                                .onAppear {
+                                    mainViewModel.appState = appState  
+                                }
+                        } else {
+                            WelcomeView(hasCompletedOnboarding: $hasCompletedOnboarding)
+                        }
+                    }
+
+                    // Splash on top
+                    if isShowingSplash {
+                        LetteringView()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color(.systemBackground).ignoresSafeArea())
+                            .ignoresSafeArea()
+                            .transition(.opacity)
+                            .zIndex(1) // ensures it always sits on top
                     }
                 }
-
-                // Splash on top
-                if isShowingSplash {
-                    LetteringView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemBackground).ignoresSafeArea())
-                        .ignoresSafeArea()
-                        .transition(.opacity)
-                        .zIndex(1) // ensures it always sits on top
-                }
-            }
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    withAnimation(.easeInOut(duration: 0.4)) {
-                        isShowingSplash = false
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                        withAnimation(.easeInOut(duration: 0.4)) {
+                            isShowingSplash = false
+                        }
                     }
                 }
             }

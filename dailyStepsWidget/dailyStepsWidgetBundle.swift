@@ -12,7 +12,5 @@ import SwiftUI
 struct DailyStepsWidgetBundle: WidgetBundle {
     var body: some Widget {
         dailyStepsWidget()
-        dailyStepsWidgetControl()
-        dailyStepsWidgetLiveActivity()
     }
 }
