@@ -18,7 +18,7 @@ final class SoundService {
 
     enum Effect: CaseIterable {
         case tick     // buttons
-        case rustle   // page changes, links
+        case rustle   // page changes, links: a soft two-note chime
         case stamp    // votes, applause, approvals
         case send     // sending a dispatch or tip: swoosh + bell
         case press    // logging a workout: printing-press ka-chunk
@@ -94,8 +94,9 @@ final class SoundService {
             synth.noise(at: 0, duration: 0.03, filter: .bandPass, from: 3200, to: 2400, volume: 0.35, q: 2)
             synth.tone(at: 0, duration: 0.03, from: 1800, to: 900, volume: 0.06, wave: .square)
         case .rustle:
-            synth.noise(at: 0, duration: 0.09, filter: .highPass, from: 2500, to: 4000, volume: 0.12, q: 0.7)
-            synth.noise(at: 0.07, duration: 0.12, filter: .highPass, from: 3500, to: 2000, volume: 0.09, q: 0.7)
+            // "Little chime": two gentle bell notes (E6, then A6), with a short fade-in so it never clicks.
+            synth.tone(at: 0, duration: 0.30, from: 1318.5, to: 1316, volume: 0.2, attack: 0.004)
+            synth.tone(at: 0.07, duration: 0.34, from: 1760, to: 1757, volume: 0.16, attack: 0.004)
         case .stamp:
             synth.tone(at: 0, duration: 0.14, from: 140, to: 55, volume: 0.5)
             synth.noise(at: 0, duration: 0.06, filter: .lowPass, from: 900, to: 300, volume: 0.4, q: 1)
@@ -130,7 +131,8 @@ private struct Synth {
         if samples.count < count { samples.append(contentsOf: repeatElement(0, count: count - samples.count)) }
     }
 
-    mutating func tone(at start: Double, duration: Double, from f0: Double, to f1: Double, volume: Double, wave: Wave = .sine) {
+    mutating func tone(at start: Double, duration: Double, from f0: Double, to f1: Double, volume: Double,
+                       wave: Wave = .sine, attack: Double = 0) {
         let first = Int(start * sampleRate), count = Int(duration * sampleRate)
         ensure(first + count)
         var phase = 0.0
@@ -140,7 +142,8 @@ private struct Synth {
             phase += 2 * .pi * freq / sampleRate
             let raw = sin(phase)
             let value = wave == .square ? (raw >= 0 ? 1.0 : -1.0) : raw
-            let gain = volume * pow(0.001 / volume, t)
+            let fadeIn = attack > 0 ? min(1, Double(i) / (attack * sampleRate)) : 1
+            let gain = fadeIn * volume * pow(0.001 / volume, t)
             samples[first + i] += Float(value * gain)
         }
     }

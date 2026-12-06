@@ -71,6 +71,15 @@ private enum PaperData {
         let fallbackGoal = (savedGoal as? Int) ?? Int((savedGoal as? Double) ?? 10_000)
         let goal = (isToday ? snapshot?.goal : nil) ?? fallbackGoal
 
+        #if DEBUG
+        // Testing builds: say so plainly when the widget can't reach the app's shared storage
+        // (the App Group isn't in the widget's signing).
+        if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.andrearamonroy.dailySteps") == nil {
+            return PaperEntry(date: date, steps: 0, goal: 1, earlyProof: "Widget can't reach the app's data (App Group)",
+                              headline: "", gossipHeadline: "Widget can't reach the app's data", streak: 0, hasTodaysPaper: false)
+        }
+        #endif
+
         return PaperEntry(
             date: date,
             steps: steps,

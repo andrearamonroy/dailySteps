@@ -50,12 +50,25 @@ final class LiveStepData: StepDataProviding {
             todaySteps = defaults.integer(forKey: "currentStepCount")
         }
 
+        // Readers who already finished the intro (or the update welcome) start right away,
+        // so HealthKit's background updates work even when iOS wakes the app in the background.
+        // Everyone else starts when they reach the paper (see V2RootView).
+        let local = UserDefaults.standard
+        if local.bool(forKey: "hasCompletedOnboarding"),
+           local.string(forKey: "v2.lastSeenWhatsNewVersion") == WhatsNew.version {
+            health.start()
+        }
+
         Task { @MainActor [weak self] in
             guard let self else { return }
             self.cancellable = self.health.$stepCount
                 .removeDuplicates()
                 .sink { [weak self] steps in self?.todaySteps = steps }
         }
+    }
+
+    func startUpdates() {
+        health.start()
     }
 
     func recentDays(count: Int) async -> [DaySummary] {

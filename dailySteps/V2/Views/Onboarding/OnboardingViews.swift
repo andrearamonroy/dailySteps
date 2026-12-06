@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 // MARK: - New users
 
@@ -438,8 +439,12 @@ struct WhatsNewView: View {
                 await created.load()
             }
         }
-        .onAppear {
-            withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.9).delay(0.35)) { spun = true }
+        .task {
+            // Wait until nothing is covering the app (a system popup makes it "inactive"),
+            // so readers actually see "Extra! Extra!" spin in.
+            await AppActivity.waitUntilActive()
+            try? await Task.sleep(for: .milliseconds(350))
+            withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.9)) { spun = true }
             SoundService.shared.play(.press)
         }
     }
@@ -479,5 +484,16 @@ struct PipNameTag: View {
             .background(RoundedRectangle(cornerRadius: 4).fill(Paper.Ink.lavender))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Paper.Ink.lavenderInk, lineWidth: 1))
             .accessibilityLabel("Pip, staff pigeon")
+    }
+}
+
+/// Helpers for starting animations only when the app is really on screen.
+enum AppActivity {
+    @MainActor
+    static func waitUntilActive() async {
+        while UIApplication.shared.applicationState != .active {
+            try? await Task.sleep(for: .milliseconds(150))
+            if Task.isCancelled { return }
+        }
     }
 }

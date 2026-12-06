@@ -70,6 +70,9 @@ struct FrontPageView: View {
         guard !tourDone, !tourRunning else { return }
         try? await Task.sleep(for: .seconds(1.4))
         while viewModel.isLoading { try? await Task.sleep(for: .milliseconds(200)) }
+        // If the Health permission sheet is up, wait for it to close before Pip starts talking.
+        await AppActivity.waitUntilActive()
+        try? await Task.sleep(for: .milliseconds(600))
         guard !tourDone else { return }
         tourRunning = true
     }

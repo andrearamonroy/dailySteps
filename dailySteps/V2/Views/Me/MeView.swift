@@ -62,12 +62,8 @@ struct MeView: View {
                 GoalHistorySection(viewModel: viewModel)
                     .padding(.top, 20)
 
-                HStack(alignment: .top, spacing: 10) {
-                    ReplayTourButton()
-                    Spacer(minLength: 0)
-                    CreditsLink()
-                }
-                .padding(.top, 24)
+                ReplayTourButton()
+                    .padding(.top, 24)
 
                 #if DEBUG
                 DebugReplaySection()

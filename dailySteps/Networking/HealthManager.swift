@@ -51,13 +51,21 @@ class HealthManager: ObservableObject {
 
     init(goalProvider: @escaping () -> Int) {
         self.goalProvider = goalProvider
+        // FIX 3: show the last saved number first, THEN ask HealthKit.
+        Task { @MainActor in self.loadInitialStepCount() }
+    }
+
+    private var hasStarted = false
+
+    /// Asks for Health access (only shows a prompt the first time, or when new data types
+    /// are added) and starts live updates. v2 calls this once the reader is past the intro
+    /// or the update welcome, so the permission sheet never covers those pages.
+    func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
         guard HKHealthStore.isHealthDataAvailable(), let stepType else { return }
 
         Task { @MainActor in
-            // FIX 3: show the last saved number first, THEN ask HealthKit.
-            // Before, the saved number could load after HealthKit's fresh one and overwrite it.
-            self.loadInitialStepCount()
-
             do {
                 // v2: floors climbed feeds the "stairs" stories. Steps are still all the app needs to work.
                 var readTypes: Set<HKObjectType> = [stepType]

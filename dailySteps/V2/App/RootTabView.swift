@@ -28,6 +28,8 @@ struct V2RootView: View {
                 WhatsNewView()
             } else {
                 RootTabView()
+                    // Now that the welcome pages are done, ask for Health access.
+                    .task { model.steps.startUpdates() }
             }
         }
         .environment(model)

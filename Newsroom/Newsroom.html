@@ -116,6 +116,12 @@
   <section id="desk" class="grid hidden">
     <div class="panel">
       <div class="sec-h"><h2 style="margin:0">Lineup</h2><button id="newBtn" class="quiet" style="padding:5px 10px;font-size:14px">+ New</button></div>
+      <div style="margin-top:10px">
+        <button id="importBtn" class="quiet" type="button" style="font-size:13px;padding:6px 10px">Import Pip's drafts</button>
+        <input id="importFiles" type="file" multiple accept=".json,image/png,image/jpeg" class="hidden">
+        <div class="hint">Choose drafts.json and all the comic images together.</div>
+        <div id="importStatus" class="status"></div>
+      </div>
       <ul id="issues" class="issues" style="margin-top:10px"></ul>
       <div class="row" style="margin-top:14px"><button id="signOut" class="quiet" style="font-size:13px;padding:6px 10px">Sign out</button></div>
     </div>
@@ -505,6 +511,51 @@
     const { error } = await sb.from("daily_editions").delete().eq("id", current.id);
     if (error) { status($("saveStatus"), error.message, "err"); return; }
     current = null; await openDesk(); status($("saveStatus"), "Deleted.", "ok");
+  };
+
+  // ---------- Import Pip's drafts ----------
+  // Takes a drafts.json plus its comic images and adds each day to the Lineup as a Draft.
+  // Days that already have a comic are left alone; days with an edition but no comic get the comic added.
+  $("importBtn").onclick = () => $("importFiles").click();
+  $("importFiles").onchange = async (ev) => {
+    const files = [...ev.target.files]; ev.target.value = "";
+    const out = $("importStatus");
+    const manifestFile = files.find((f) => f.name.toLowerCase().endsWith(".json"));
+    if (!manifestFile) { status(out, "Include drafts.json along with the images.", "err"); return; }
+    let manifest;
+    try { manifest = JSON.parse(await manifestFile.text()); } catch { status(out, "drafts.json couldn't be read.", "err"); return; }
+    const items = (manifest && manifest.editions) || [];
+    const byName = new Map(files.map((f) => [f.name, f]));
+    await loadIssues();
+    const existing = new Map(editions.map((e) => [e.run_date, e]));
+    let added = 0, merged = 0;
+    const skipped = [], missing = [];
+    $("importBtn").disabled = true;
+    try {
+      for (const [i, item] of items.entries()) {
+        status(out, `Importing ${i + 1} of ${items.length}: ${nice(item.run_date)}…`);
+        const file = byName.get(item.file);
+        if (!file) { missing.push(item.file); continue; }
+        const have = existing.get(item.run_date);
+        if (have && have.comic_image_url) { skipped.push(nice(item.run_date)); continue; }
+        const url = await upload(file, item.run_date, "comic");
+        const fields = { comic_title: item.comic_title || null, comic_caption: item.comic_caption || null, comic_image_url: url };
+        const { error } = have
+          ? await sb.from("daily_editions").update(fields).eq("id", have.id)
+          : await sb.from("daily_editions").insert({ run_date: item.run_date, published: false, ...fields });
+        if (error) throw new Error(`${nice(item.run_date)}: ${error.message}`);
+        have ? merged++ : added++;
+      }
+      await loadIssues();
+      const parts = [`Added ${added} new draft${added === 1 ? "" : "s"}`];
+      if (merged) parts.push(`added the comic to ${merged} existing edition${merged === 1 ? "" : "s"}`);
+      if (skipped.length) parts.push(`skipped ${skipped.join(", ")} (already had a comic)`);
+      if (missing.length) parts.push(`couldn't find ${missing.length} image${missing.length === 1 ? "" : "s"}`);
+      status(out, parts.join("; ") + ". Review each one, then Schedule it.", missing.length ? "err" : "ok");
+    } catch (e) {
+      status(out, "Import stopped. " + e.message, "err");
+      await loadIssues();
+    } finally { $("importBtn").disabled = false; }
   };
 
   // ---------- Preview ----------

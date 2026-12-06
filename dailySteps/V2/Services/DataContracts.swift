@@ -25,6 +25,12 @@ protocol StepDataProviding: AnyObject {
     var todaySteps: Int { get }
     /// Daily summaries for the last `count` days, oldest first, including today.
     func recentDays(count: Int) async -> [DaySummary]
+    /// Ask for Health access and start live updates. Called once the reader reaches the paper.
+    func startUpdates()
+}
+
+extension StepDataProviding {
+    func startUpdates() {}
 }
 
 /// Goal, rest days and goal history. Your real version uses the App Group defaults
