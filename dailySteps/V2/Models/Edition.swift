@@ -17,7 +17,7 @@ struct Edition: Hashable {
     /// Two short paragraphs for the two-column story.
     let story: [String]
 
-    let gossip: GossipItem
+    var gossip: GossipItem
     let comic: [ComicPanel]
 
     /// The numbers row and the sports box.
@@ -29,6 +29,17 @@ struct Edition: Hashable {
 
     /// Which templates were used, so the next days can avoid repeating them.
     let templateIDs: [String]
+
+    /// From the Editor's Desk (the Newsroom), when you wrote that day's paper.
+    var gossipImageURL: URL? = nil
+    var comicStrip: ComicStrip? = nil
+}
+
+/// A hand-drawn comic strip from the Newsroom, shown instead of Pip's built-in panels.
+struct ComicStrip: Hashable {
+    let imageURL: URL
+    let title: String
+    let caption: String
 }
 
 struct GossipItem: Hashable {

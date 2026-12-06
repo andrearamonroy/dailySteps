@@ -62,6 +62,13 @@ struct MeView: View {
                 GoalHistorySection(viewModel: viewModel)
                     .padding(.top, 20)
 
+                HStack(alignment: .top, spacing: 10) {
+                    ReplayTourButton()
+                    Spacer(minLength: 0)
+                    CreditsLink()
+                }
+                .padding(.top, 24)
+
                 #if DEBUG
                 DebugReplaySection()
                     .padding(.top, 24)
@@ -102,15 +109,30 @@ struct MeView: View {
                 Button {
                     book?.push { GoalView(backTitle: "Press Pass") }
                 } label: {
-                    Text("Edit goal")
-                        .font(Paper.Typeface.italicBold(14))
-                        .foregroundStyle(Paper.Ink.ink)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: Paper.Space.tapTarget)
-                        .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(Paper.Ink.card))
-                        .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
+                    Text("Edit goal \u{203A}")
                 }
-                .buttonStyle(PressButtonStyle(sound: .rustle))
+                .buttonStyle(TicketButtonStyle(sound: .rustle))
+            }
+        }
+    }
+}
+
+/// Brings back Pip's tips the next time the Front Page opens.
+struct ReplayTourButton: View {
+    @AppStorage(PipTourStorage.doneKey) private var tourDone = false
+    @State private var queued = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button("Replay Pip's tips \u{203A}") {
+                tourDone = false
+                queued = true
+            }
+            .buttonStyle(TicketButtonStyle(fill: Paper.Ink.butter, ink: Paper.Ink.butterInk))
+            if queued {
+                Text("Pip will show you around next time you open the Front Page.")
+                    .font(Paper.Typeface.body(12))
+                    .foregroundStyle(Paper.Ink.inkSoft)
             }
         }
     }
@@ -216,7 +238,7 @@ struct RestDaysSection: View {
                             .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(isRest ? Color(paperHex: 0x8CCBA9) : Paper.Ink.card))
                             .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
                     }
-                    .buttonStyle(PressButtonStyle(sound: .stamp))
+                    .buttonStyle(RaisedButtonStyle(sound: .stamp))
                     .accessibilityLabel(day.name)
                     .accessibilityValue(isRest ? "Rest day" : "Walking day")
                     .accessibilityAddTraits(isRest ? [.isSelected] : [])

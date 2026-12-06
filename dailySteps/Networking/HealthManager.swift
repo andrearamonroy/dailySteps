@@ -59,7 +59,10 @@ class HealthManager: ObservableObject {
             self.loadInitialStepCount()
 
             do {
-                try await self.healthStore.requestAuthorization(toShare: [], read: [stepType])
+                // v2: floors climbed feeds the "stairs" stories. Steps are still all the app needs to work.
+                var readTypes: Set<HKObjectType> = [stepType]
+                if let flights = HKQuantityType.quantityType(forIdentifier: .flightsClimbed) { readTypes.insert(flights) }
+                try await self.healthStore.requestAuthorization(toShare: [], read: readTypes)
             } catch {
                 print("steps: HealthKit authorization failed: \(error)")
                 return

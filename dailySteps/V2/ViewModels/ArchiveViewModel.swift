@@ -24,6 +24,8 @@ final class ArchiveViewModel {
         let steps: Int
         let isBest: Bool
         let metGoal: Bool
+        /// False for days before your first day on file.
+        let isOnFile: Bool
         var id: Date { date }
     }
 
@@ -70,27 +72,47 @@ final class ArchiveViewModel {
     /// Every day before today.
     private var completed: [DaySummary] { Array(days.dropLast()) }
 
+    /// The first day the Archive counts: the day you joined, or your first day with steps
+    /// in Apple Health if that's earlier (those become back issues). Days before it aren't papers.
+    private var archiveStart: Date {
+        let joined = Calendar.current.startOfDay(for: model.profile.joinedDate)
+        guard let firstWalk = days.first(where: { $0.steps > 0 })?.date else { return joined }
+        return min(firstWalk, joined)
+    }
+
+    /// Finished days from the first day on file.
+    private var onFile: [DaySummary] {
+        let start = archiveStart
+        return completed.filter { $0.date >= start }
+    }
+
+    private func isOnFile(_ date: Date) -> Bool { date >= archiveStart }
+
     // MARK: - Past front pages
 
     /// The front page that was printed about `day` (it ran the morning after).
     func edition(for day: DaySummary) -> Edition? {
         if let cached = editionCache[day.date] { return cached }
         guard let index = days.firstIndex(where: { $0.date == day.date }), index + 1 < days.count else { return nil }
-        let edition = engine.makeEdition(
+        var edition = engine.makeEdition(
             days: Array(days[...(index + 1)]),
             goal: goal,
             restWeekdays: model.goals.restWeekdays,
             joinedDate: model.profile.joinedDate,
             today: days[index + 1].date
         )
+        // The comic and gossip that ran that morning, if you wrote them.
+        edition?.apply(EditorsDeskService.shared.cached(for: days[index + 1].date))
         editionCache[day.date] = edition
         return edition
     }
 
     // MARK: - This Week
 
-    private var thisWeek: [DaySummary] { Array(completed.suffix(7)) }
-    private var previousWeek: [DaySummary] { Array(completed.dropLast(7).suffix(7)) }
+    /// The last seven finished days (for the chart's dates), and the ones on file (for the numbers).
+    private var lastSevenDays: [DaySummary] { Array(completed.suffix(7)) }
+    private var thisWeek: [DaySummary] { lastSevenDays.filter { isOnFile($0.date) } }
+    private var previousWeek: [DaySummary] { Array(completed.dropLast(7).suffix(7)).filter { isOnFile($0.date) } }
 
     var weekTotal: Int { thisWeek.map(\.steps).reduce(0, +) }
 
@@ -99,19 +121,21 @@ final class ArchiveViewModel {
     private var previousWeekTotal: Int { previousWeek.map(\.steps).reduce(0, +) }
 
     var weekRangeText: String {
-        guard let first = thisWeek.first?.date, let last = thisWeek.last?.date else { return "" }
+        guard let first = lastSevenDays.first?.date, let last = lastSevenDays.last?.date else { return "" }
         let format = Date.FormatStyle.dateTime.month(.abbreviated).day()
         return "\(first.formatted(format)) \u{2013} \(last.formatted(format))"
     }
 
     var weekBars: [WeekBar] {
         let best = thisWeek.map(\.steps).max() ?? 0
-        return thisWeek.map { day in
-            WeekBar(date: day.date,
-                    label: day.date.formatted(.dateTime.weekday(.abbreviated)),
-                    steps: day.steps,
-                    isBest: day.steps == best && best > 0,
-                    metGoal: day.steps >= goal)
+        return lastSevenDays.map { day in
+            let counted = isOnFile(day.date)
+            return WeekBar(date: day.date,
+                           label: day.date.formatted(.dateTime.weekday(.abbreviated)),
+                           steps: counted ? day.steps : 0,
+                           isBest: counted && day.steps == best && best > 0,
+                           metGoal: counted && day.steps >= goal,
+                           isOnFile: counted)
         }
     }
 
@@ -148,7 +172,7 @@ final class ArchiveViewModel {
     private var isBestWeekInArchive: Bool {
         // Compare with every earlier 7-day block in the archive.
         var blocks: [Int] = []
-        var remaining = completed.dropLast(7)
+        var remaining = onFile.dropLast(7)
         while remaining.count >= 7 {
             blocks.append(remaining.suffix(7).map(\.steps).reduce(0, +))
             remaining = remaining.dropLast(7)
@@ -183,7 +207,7 @@ final class ArchiveViewModel {
     }
 
     var canGoToPreviousMonth: Bool {
-        guard let first = days.first?.date else { return false }
+        guard let first = onFile.first?.date else { return false }
         return first < monthStart
     }
 
@@ -203,7 +227,7 @@ final class ArchiveViewModel {
 
     private var monthDays: [DaySummary] {
         let calendar = Calendar.current
-        return completed.filter { calendar.isDate($0.date, equalTo: monthStart, toGranularity: .month) }
+        return onFile.filter { calendar.isDate($0.date, equalTo: monthStart, toGranularity: .month) }
     }
 
     /// Weekday letters in the user's calendar order (Sunday or Monday first).

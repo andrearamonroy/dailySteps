@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import StoreKit
 
 /// The Front Page tab: pages turn with a page curl (see BookStack).
 struct FrontPageScreen: View {
@@ -48,30 +49,71 @@ struct FrontPageHome: View {
 struct FrontPageView: View {
     let viewModel: FrontPageViewModel
 
+    @State private var tourRunning = false
+    @AppStorage(PipTourStorage.doneKey) private var tourDone = false
+
     var body: some View {
+        ScrollViewReader { proxy in
+            page
+                .overlayPreferenceValue(PipTourAnchorKey.self) { anchors in
+                    PipTourOverlay(anchors: anchors, proxy: proxy, isRunning: $tourRunning)
+                }
+        }
+        .task { await startTourIfNeeded() }
+        .onChange(of: tourDone) { _, done in
+            if !done { Task { await startTourIfNeeded() } }
+        }
+    }
+
+    /// First visit (or after "Replay Pip's tips"): wait for the paper to land, then start.
+    private func startTourIfNeeded() async {
+        guard !tourDone, !tourRunning else { return }
+        try? await Task.sleep(for: .seconds(1.4))
+        while viewModel.isLoading { try? await Task.sleep(for: .milliseconds(200)) }
+        guard !tourDone else { return }
+        tourRunning = true
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 TodayEditionBox(viewModel: viewModel)
+                    .pipTourStop(.today)
                     .padding(.top, 14)
                 if let edition = viewModel.edition {
                     YesterdayStory(edition: edition, kicker: viewModel.storyKicker)
                         .padding(.top, 18)
                     NumbersRow(steps: edition.steps, miles: viewModel.milesText, streak: edition.streak)
                         .padding(.top, 16)
-                    if !edition.comic.isEmpty {
-                        FunniesStrip(panels: edition.comic)
+                    if !edition.comic.isEmpty || edition.comicStrip != nil {
+                        FunniesStrip(panels: edition.comic, strip: edition.comicStrip)
+                            .pipTourStop(.funnies)
                             .padding(.top, 18)
                     }
                     SportsAndStreak(viewModel: viewModel)
                         .padding(.top, 18)
                     GossipTeaser(edition: edition)
+                        .pipTourStop(.gossip)
                         .padding(.top, 18)
                 } else if !viewModel.isLoading {
                     Text("Tomorrow is your first full edition. Keep walking!")
                         .font(Paper.Typeface.italic(15))
                         .foregroundStyle(Paper.Ink.inkSoft)
                         .padding(.top, 18)
+                    // New readers still get today's Funnies and Gossip from the Newsroom.
+                    if let paper = viewModel.newsroomOnlyEdition {
+                        if let strip = paper.comicStrip {
+                            FunniesStrip(panels: [], strip: strip)
+                                .pipTourStop(.funnies)
+                                .padding(.top, 18)
+                        }
+                        if !paper.gossip.headline.isEmpty {
+                            GossipTeaser(edition: paper)
+                                .pipTourStop(.gossip)
+                                .padding(.top, 18)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, Paper.Space.pageSide)
@@ -109,6 +151,7 @@ struct TodayEditionBox: View {
     @Environment(\.book) private var book
     @State private var shownSteps = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -152,13 +195,11 @@ struct TodayEditionBox: View {
                 Button {
                     book?.push { GoalView(backTitle: "Front Page") }
                 } label: {
-                    Text("Change your goal, continued on A2 \u{2192}")
-                        .font(Paper.Typeface.italicBold(13))
-                        .underline()
-                        .foregroundStyle(Paper.Ink.ink)
-                        .frame(minHeight: 32)
+                    Text("Change goal \u{203A}")
                 }
-                .buttonStyle(PressButtonStyle())
+                .buttonStyle(TicketButtonStyle(sound: .rustle))
+                .accessibilityLabel("Change your step goal")
+                .pipTourStop(.goal)
             }
             DoubleRule()
         }
@@ -166,8 +207,18 @@ struct TodayEditionBox: View {
         .onChange(of: viewModel.todaySteps) { _, newValue in
             animateSteps(to: newValue, fromZero: false)
             viewModel.publishWidgetSnapshot()
+            askForRatingIfGoalReached(steps: newValue)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// A happy moment: today's goal just printed. Maybe ask for an App Store rating.
+    private func askForRatingIfGoalReached(steps: Int) {
+        guard viewModel.goal > 0, steps >= viewModel.goal, ReviewPrompter.goalReachedToday() else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(2))   // let the celebration land first
+            requestReview()
+        }
     }
 
     private func animateSteps(to value: Int, fromZero: Bool) {
@@ -336,7 +387,6 @@ struct GossipTeaser: View {
             book?.push { GossipView(edition: edition) }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
-                DoubleRule()
                 HStack(alignment: .firstTextBaseline) {
                     Text("The Gossip Column")
                         .font(Paper.Typeface.italicBold(18))
@@ -354,19 +404,32 @@ struct GossipTeaser: View {
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    PipView(look: .sunglasses, size: 86)
+                    if let photo = edition.gossipImageURL {
+                        RemoteImage(url: photo) { PipView(look: .sunglasses, size: 86) }
+                            .frame(width: 92, height: 92)
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Paper.Ink.ink, lineWidth: 1.5))
+                    } else {
+                        PipView(look: .sunglasses, size: 86)
+                    }
                 }
                 HStack {
+                    Text("Read the gossip")
                     Spacer()
-                    Text("Read the full story on D2 \u{2192}")
-                        .font(Paper.Typeface.italicBold(13))
-                        .underline()
-                        .foregroundStyle(Paper.Ink.lavenderInk)
+                    Text("\u{203A}")
                 }
+                .font(Paper.Typeface.italicBold(15))
+                .foregroundStyle(Paper.Ink.lavenderInk)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 38)
+                .ticket(fill: Paper.Ink.lavender)
             }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Paper.Ink.card))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Paper.Ink.ink, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressButtonStyle())
+        .buttonStyle(RaisedButtonStyle(cornerRadius: 10, sound: .rustle))
         .accessibilityLabel("Gossip column: \(gossip.headline). Read the full story.")
     }
 }

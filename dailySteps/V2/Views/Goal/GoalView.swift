@@ -120,7 +120,7 @@ struct GoalView: View {
                         .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(isSelected ? Paper.Ink.ink : Paper.Ink.card))
                         .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
                     }
-                    .buttonStyle(PressButtonStyle())
+                    .buttonStyle(RaisedButtonStyle())
                     .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                 }
             }
@@ -141,14 +141,8 @@ struct GoalView: View {
                     .foregroundStyle(Paper.Ink.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if viewModel.pipSuggestion != nil {
-                    Button("Use Pip's pick") { viewModel.usePipSuggestion() }
-                        .font(Paper.Typeface.body(12, weight: .extraBold))
-                        .foregroundStyle(Paper.Ink.lavenderInk)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 36)
-                        .background(Capsule().fill(Paper.Ink.card))
-                        .overlay(Capsule().stroke(Paper.Ink.lavenderInk, lineWidth: 1))
-                        .buttonStyle(PressButtonStyle())
+                    Button("Use Pip's pick \u{203A}") { viewModel.usePipSuggestion() }
+                        .buttonStyle(TicketButtonStyle(fill: Paper.Ink.lavender, ink: Paper.Ink.lavenderInk))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -237,7 +231,7 @@ struct GoalPicker: View {
                 .background(Circle().fill(Paper.Ink.card))
                 .overlay(Circle().stroke(Paper.Ink.ink, lineWidth: 1.5))
         }
-        .buttonStyle(PressButtonStyle())
+        .buttonStyle(RaisedButtonStyle(isCircle: true))
         .accessibilityLabel(label)
     }
 }

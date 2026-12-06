@@ -11,10 +11,20 @@ import SwiftUI
 
 struct FunniesStrip: View {
     let panels: [ComicPanel]
+    /// Today's strip from the Newsroom. When set, it runs instead of Pip's built-in panels.
+    var strip: ComicStrip? = nil
 
     private let tints = [Paper.Ink.sky, Paper.Ink.mint, Paper.Ink.blush]
 
     var body: some View {
+        if let strip {
+            NewsroomStrip(strip: strip, fallback: builtIn)
+        } else {
+            builtIn
+        }
+    }
+
+    private var builtIn: some View {
         VStack(alignment: .leading, spacing: 8) {
             SectionHeader(title: "The Funnies", label: "Starring Pip")
             HStack(spacing: 6) {
@@ -25,6 +35,37 @@ struct FunniesStrip: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Comic strip. " + panels.map(\.caption).joined(separator: " "))
+    }
+}
+
+/// A comic you drew, uploaded in the Newsroom: title, the strip, and a caption.
+struct NewsroomStrip<Fallback: View>: View {
+    let strip: ComicStrip
+    let fallback: Fallback
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(title: strip.title.isEmpty ? "The Funnies" : strip.title, label: "Starring Pip")
+            RemoteImage(url: strip.imageURL, contentMode: .fit) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6).fill(Paper.Ink.sky)
+                    ProgressView().tint(Paper.Ink.inkQuiet)
+                }
+                .frame(height: 176)
+            }
+            .frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Paper.Ink.ink, lineWidth: 1.5))
+            if !strip.caption.isEmpty {
+                Text(strip.caption)
+                    .font(Paper.Typeface.hand(17))
+                    .foregroundStyle(Paper.Ink.inkSoft)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Comic strip. \(strip.title). \(strip.caption)")
     }
 }
 

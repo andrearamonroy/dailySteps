@@ -237,7 +237,7 @@ struct PressButtonStyle: ButtonStyle {
     }
 }
 
-/// The big rose button: "Start the presses", "Send to the newsroom".
+/// The big rose button: "Start the presses", "Send to the newsroom". A full-width ticket.
 struct PrimaryPaperButtonStyle: ButtonStyle {
     var sound: SoundService.Effect = .tick
     var fill: Color = Paper.Ink.rose
@@ -247,8 +247,62 @@ struct PrimaryPaperButtonStyle: ButtonStyle {
             .font(Paper.Typeface.italicBold(19))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(RoundedRectangle(cornerRadius: 8).fill(fill))
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .ticket(fill: fill, pressed: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed {
+                    SoundService.shared.play(sound)
+                    Haptics.tap()
+                }
+            }
+    }
+}
+
+/// The everyday button: a small paper ticket with an ink border and a ledge
+/// underneath that flattens when you press it. "Change goal ›", "Edit goal", "‹ Front Page".
+struct TicketButtonStyle: ButtonStyle {
+    var fill: Color = Paper.Ink.blush
+    var ink: Color = Color(paperHex: 0x9E3550)
+    var font: Font = Paper.Typeface.italicBold(14)
+    var fullWidth = false
+    var isEnabled = true
+    var sound: SoundService.Effect = .tick
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(font)
+            .foregroundStyle(ink)
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 38)
+            .ticket(fill: fill, pressed: configuration.isPressed && isEnabled)
+            .opacity(isEnabled ? 1 : 0.4)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed && isEnabled {
+                    SoundService.shared.play(sound)
+                    Haptics.tap()
+                }
+            }
+    }
+}
+
+/// For buttons that draw their own boxes (presets, rest days, votes): adds the ticket's
+/// ledge and press, so every button in the paper behaves the same.
+struct RaisedButtonStyle: ButtonStyle {
+    var cornerRadius: CGFloat = Paper.Space.corner
+    var isCircle = false
+    var sound: SoundService.Effect = .tick
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .offset(y: configuration.isPressed ? Ticket.ledge : 0)
+            .background {
+                Group {
+                    if isCircle { Circle().fill(Paper.Ink.ink) }
+                    else { RoundedRectangle(cornerRadius: cornerRadius).fill(Paper.Ink.ink) }
+                }
+                .offset(y: Ticket.ledge)
+            }
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed {
@@ -259,7 +313,23 @@ struct PrimaryPaperButtonStyle: ButtonStyle {
     }
 }
 
-/// Outlined chip button used for presets, weekday pickers and votes.
+enum Ticket {
+    static let ledge: CGFloat = 2.5
+}
+
+extension View {
+    /// The ticket look: fill, ink border, and an ink ledge below that the face sinks into when pressed.
+    func ticket(fill: Color, pressed: Bool = false, cornerRadius: CGFloat = 8) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        return self
+            .background(shape.fill(fill))
+            .overlay(shape.stroke(Paper.Ink.ink, lineWidth: 1.5))
+            .offset(y: pressed ? Ticket.ledge : 0)
+            .background(shape.fill(Paper.Ink.ink).offset(y: Ticket.ledge))
+            .animation(.easeOut(duration: 0.08), value: pressed)
+    }
+}
+
 struct ChipButtonStyle: ButtonStyle {
     var isSelected: Bool
     var sound: SoundService.Effect = .tick
@@ -270,10 +340,7 @@ struct ChipButtonStyle: ButtonStyle {
             .foregroundStyle(isSelected ? Color.white : Paper.Ink.ink)
             .frame(minHeight: Paper.Space.tapTarget)
             .padding(.horizontal, 10)
-            .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(isSelected ? Paper.Ink.ink : Paper.Ink.card))
-            .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .ticket(fill: isSelected ? Paper.Ink.ink : Paper.Ink.card, pressed: configuration.isPressed, cornerRadius: Paper.Space.corner)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed {
                     SoundService.shared.play(sound)

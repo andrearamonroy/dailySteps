@@ -164,11 +164,19 @@ struct BackLink: View {
         Button {
             if let book { book.pop() } else { dismiss() }
         } label: {
-            Label(title, systemImage: "chevron.left")
-                .font(Paper.Typeface.body(13, weight: .extraBold))
+            // A slim section tab in the paper's small-caps label style, like "PAGE A2".
+            Text("\u{2039} \(title.uppercased())")
+                .font(Paper.Typeface.body(11, weight: .extraBold, relativeTo: .caption))
+                .tracking(1)
                 .foregroundStyle(Paper.Ink.ink)
-                .frame(minHeight: Paper.Space.tapTarget)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .ticket(fill: Paper.Ink.card, cornerRadius: 5)
+                .frame(minHeight: Paper.Space.tapTarget)   // still easy to tap
+                .contentShape(Rectangle())
         }
-        .buttonStyle(PressButtonStyle())
+        .buttonStyle(PressButtonStyle(sound: .rustle))
+        .padding(.bottom, 10)                               // room before the masthead
+        .accessibilityLabel("Back to \(title)")
     }
 }

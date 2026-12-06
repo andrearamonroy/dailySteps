@@ -27,14 +27,39 @@ final class FrontPageViewModel {
     /// and again when the app comes back to the foreground on a new day.
     func load() async {
         let days = await model.steps.recentDays(count: 30)
-        edition = engine.makeEdition(
+        var made = engine.makeEdition(
             days: days,
             goal: model.goals.dailyGoal,
             restWeekdays: model.goals.restWeekdays,
             joinedDate: model.profile.joinedDate
         )
+        // Show the saved copy of today's desk right away, then check the Newsroom.
+        desk = EditorsDeskService.shared.cached(for: Date())
+        made?.apply(desk)
+        edition = made
         isLoading = false
         publishWidgetSnapshot()
+
+        if let fresh = await EditorsDeskService.shared.desk(for: Date()) {
+            desk = fresh
+            edition?.apply(fresh)
+            publishWidgetSnapshot()
+        }
+    }
+
+    /// Today's comic and gossip from the Newsroom.
+    private(set) var desk: EditorsDesk?
+
+    /// For readers with no step history yet: a paper with only the Newsroom's comic and
+    /// gossip, so even brand-new users get today's Funnies and Gossip Column.
+    var newsroomOnlyEdition: Edition? {
+        guard edition == nil, let desk else { return nil }
+        var paper = Edition(storyDate: Date(), issueNumber: 1, headline: "", deck: "", story: [],
+                            gossip: GossipItem(headline: "", tagline: "", body: ""), comic: [],
+                            steps: 0, miles: 0, streak: 0, thisWeekSteps: 0, lastWeekSteps: 0,
+                            templateIDs: [])
+        paper.apply(desk)
+        return paper
     }
 
     /// Hands today's paper to the widgets. Called after loading and as steps come in.
@@ -45,7 +70,7 @@ final class FrontPageViewModel {
             todaySteps: todaySteps,
             earlyProof: earlyProof,
             headline: edition?.headline ?? "",
-            gossipHeadline: edition?.gossip.headline ?? "",
+            gossipHeadline: (edition ?? newsroomOnlyEdition)?.gossip.headline ?? "",
             streak: edition?.streak ?? 0,
             issueNumber: edition?.issueNumber ?? 1
         ))

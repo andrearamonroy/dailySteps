@@ -100,9 +100,18 @@ struct GossipView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 4) {
-                PaparazziArt()
+                Group {
+                    if let photo = viewModel.edition?.gossipImageURL {
+                        RemoteImage(url: photo) { PaparazziArt() }
+                    } else {
+                        PaparazziArt()
+                    }
+                }
                     .frame(height: 210)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color(paperHex: 0xFDF6EC)))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(Paper.Ink.ink, lineWidth: 1.5))
                 Text("Exclusive photo by Pip, who refuses to reveal his sources.")
                     .font(Paper.Typeface.hand(15))
@@ -218,7 +227,7 @@ struct RumorMill: View {
                 .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(fill))
                 .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
         }
-        .buttonStyle(PressButtonStyle(sound: .stamp))
+        .buttonStyle(RaisedButtonStyle(sound: .stamp))
     }
 }
 

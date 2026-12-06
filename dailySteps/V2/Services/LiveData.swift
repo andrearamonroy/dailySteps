@@ -64,7 +64,13 @@ final class LiveStepData: StepDataProviding {
         let dayCount: Int = max(1, count)
         guard let start = calendar.date(byAdding: .day, value: -(dayCount - 1), to: today) else { return [] }
 
-        let fromHealth: [Date: Int] = await healthTotals(from: start, to: Date()) ?? [:]
+        let now = Date()
+        async let healthSteps = totals(.stepCount, unit: .count(), from: start, to: now, every: DateComponents(day: 1))
+        async let healthFlights = totals(.flightsClimbed, unit: .count(), from: start, to: now, every: DateComponents(day: 1))
+        async let hourlySteps = totals(.stepCount, unit: .count(), from: start, to: now, every: DateComponents(hour: 1))
+        let fromHealth: [Date: Int] = await healthSteps ?? [:]
+        let flights: [Date: Int] = await healthFlights ?? [:]
+        let hours: [Date: Int] = await hourlySteps ?? [:]
         let fromSaved: [Date: Int] = await savedTotals(from: start)
         let live: Int = todaySteps
 
@@ -72,22 +78,53 @@ final class LiveStepData: StepDataProviding {
             guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
             var steps: Int = max(fromHealth[date] ?? 0, fromSaved[date] ?? 0)
             if date == today { steps = max(steps, live) }
-            return DaySummary(date: date, steps: steps)
+            let shape = Self.dayShape(for: date, hours: hours, isToday: date == today)
+            return DaySummary(date: date,
+                              steps: steps,
+                              flights: flights[date] ?? 0,
+                              lateNightSteps: steps > 0 ? shape.lateNight : 0,
+                              longestStillMinutes: steps > 0 ? shape.stillMinutes : 0)
         }
     }
 
-    /// Daily step totals from HealthKit, keyed by start of day. nil if HealthKit can't answer.
-    private func healthTotals(from start: Date, to end: Date) async -> [Date: Int]? {
+    /// From one day's hourly steps: steps late at night (10 PM to midnight and midnight to 4 AM)
+    /// and the longest stretch between 9 AM and 9 PM with fewer than 50 steps an hour.
+    private static func dayShape(for day: Date, hours: [Date: Int], isToday: Bool) -> (lateNight: Int, stillMinutes: Int) {
+        let calendar = Calendar.current
+        func steps(atHour hour: Int) -> Int? {
+            guard let time = calendar.date(byAdding: .hour, value: hour, to: day) else { return nil }
+            return hours[time]
+        }
+        let lateHours = [0, 1, 2, 3, 22, 23]
+        let lateNight: Int = lateHours.compactMap { steps(atHour: $0) }.reduce(0, +)
+
+        // Today only counts hours that are already over.
+        let currentHour: Int = calendar.component(.hour, from: Date())
+        let lastHour: Int = isToday ? min(20, currentHour - 1) : 20
+        var longest = 0, run = 0
+        if lastHour >= 9 {
+            for hour in 9...lastHour {
+                if (steps(atHour: hour) ?? 0) < 50 { run += 1; longest = max(longest, run) } else { run = 0 }
+            }
+        }
+        return (lateNight, longest * 60)
+    }
+
+    /// Totals from HealthKit for each day (or hour), keyed by the start of that day (or hour).
+    /// nil if HealthKit can't answer (no permission, or the phone is locked).
+    private func totals(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit, from start: Date, to end: Date,
+                        every interval: DateComponents) async -> [Date: Int]? {
         guard HKHealthStore.isHealthDataAvailable(),
-              let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return nil }
+              let quantityType = HKQuantityType.quantityType(forIdentifier: identifier) else { return nil }
+        let byDay = interval.day != nil
 
         return await withCheckedContinuation { continuation in
             let query = HKStatisticsCollectionQuery(
-                quantityType: stepType,
+                quantityType: quantityType,
                 quantitySamplePredicate: HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
                 options: .cumulativeSum,
                 anchorDate: start,
-                intervalComponents: DateComponents(day: 1)
+                intervalComponents: interval
             )
             query.initialResultsHandler = { _, results, error in
                 guard let results, error == nil else {
@@ -97,8 +134,9 @@ final class LiveStepData: StepDataProviding {
                 let calendar = Calendar.current
                 var totals: [Date: Int] = [:]
                 results.enumerateStatistics(from: start, to: end) { statistics, _ in
-                    let value: Double = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
-                    totals[calendar.startOfDay(for: statistics.startDate)] = Int(value.rounded(.down))
+                    let value: Double = statistics.sumQuantity()?.doubleValue(for: unit) ?? 0
+                    let key: Date = byDay ? calendar.startOfDay(for: statistics.startDate) : statistics.startDate
+                    totals[key] = Int(value.rounded(.down))
                 }
                 continuation.resume(returning: totals)
             }

@@ -37,8 +37,8 @@ struct PastEditionView: View {
                            streak: edition.streak)
                     .padding(.top, 16)
 
-                if !edition.comic.isEmpty {
-                    FunniesStrip(panels: edition.comic)
+                if !edition.comic.isEmpty || edition.comicStrip != nil {
+                    FunniesStrip(panels: edition.comic, strip: edition.comicStrip)
                         .padding(.top, 18)
                 }
 

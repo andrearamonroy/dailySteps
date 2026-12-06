@@ -53,13 +53,16 @@ struct IntroNameView: View {
             }
 
             VStack(spacing: 14) {
-                PipView(size: 92)
+                VStack(spacing: 6) {
+                    PipView(size: 92)
+                    PipNameTag()
+                }
                 Text("Welcome to the Newsroom!")
                     .font(Paper.Typeface.headline(30))
                     .foregroundStyle(Paper.Ink.ink)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Text("Every day you walk, we print a paper about it. First, our new reporter needs a name.")
+                Text("I'm Pip, the staff pigeon. Every day you walk, I write a paper about it. First, our new reporter needs a name.")
                     .font(Paper.Typeface.italic(16))
                     .foregroundStyle(Paper.Ink.inkSoft)
                     .multilineTextAlignment(.center)
@@ -160,12 +163,9 @@ struct IntroGoalView: View {
                     Button {
                         viewModel.backToName()
                     } label: {
-                        Text("\u{2190} Back")
-                            .font(Paper.Typeface.body(13, weight: .extraBold))
-                            .foregroundStyle(Paper.Ink.inkQuiet)
-                            .frame(minHeight: Paper.Space.tapTarget)
+                        Text("\u{2039} Back")
                     }
-                    .buttonStyle(PressButtonStyle(sound: .rustle))
+                    .buttonStyle(TicketButtonStyle(fill: Paper.Ink.card, ink: Paper.Ink.ink, sound: .rustle))
                     .opacity(viewModel.isHired ? 0 : 1)
                     .disabled(viewModel.isHired)
                     Spacer()
@@ -227,7 +227,7 @@ struct IntroGoalView: View {
                     .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(isSelected ? Paper.Ink.ink : Paper.Ink.card))
                     .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
                 }
-                .buttonStyle(PressButtonStyle())
+                .buttonStyle(RaisedButtonStyle())
                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             }
         }
@@ -262,7 +262,7 @@ struct IntroGoalView: View {
                 .background(Circle().fill(Paper.Ink.card))
                 .overlay(Circle().stroke(Paper.Ink.ink, lineWidth: 1.5))
         }
-        .buttonStyle(PressButtonStyle())
+        .buttonStyle(RaisedButtonStyle(isCircle: true))
         .accessibilityLabel(label)
     }
 }
@@ -301,7 +301,7 @@ struct MorningPaperCard: View {
                         .background(RoundedRectangle(cornerRadius: Paper.Space.corner).fill(Paper.Ink.card))
                         .overlay(RoundedRectangle(cornerRadius: Paper.Space.corner).stroke(Paper.Ink.ink, lineWidth: 1.5))
                 }
-                .buttonStyle(PressButtonStyle(sound: .stamp))
+                .buttonStyle(RaisedButtonStyle(sound: .stamp))
             } else {
                 Text("Notifications are off. You can turn them on in Settings anytime.")
                     .font(Paper.Typeface.body(12))
@@ -375,6 +375,18 @@ struct WhatsNewView: View {
                         .foregroundStyle(Paper.Ink.inkSoft)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .center, spacing: 10) {
+                        VStack(spacing: 4) {
+                            PipView(size: 52)
+                            PipNameTag()
+                        }
+                        Text("Meet Pip, our staff pigeon. He writes your paper every morning, chases the gossip and stars in the comics.")
+                            .font(Paper.Typeface.body(13))
+                            .foregroundStyle(Paper.Ink.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .noteBox(fill: Paper.Ink.lavender, border: Paper.Ink.lavenderInk)
+                    .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 16)
@@ -452,5 +464,20 @@ private struct OnboardingPreviewHost: View {
             if showWhatsNew { WhatsNewView() } else { OnboardingFlow() }
         }
         .environment(AppModel.preview())
+    }
+}
+
+/// A little press-badge name tag that sits under Pip the first times readers meet him.
+struct PipNameTag: View {
+    var body: some View {
+        Text("PIP \u{00B7} STAFF PIGEON")
+            .font(Paper.Typeface.body(10, weight: .extraBold, relativeTo: .caption2))
+            .tracking(1)
+            .foregroundStyle(Paper.Ink.lavenderInk)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(RoundedRectangle(cornerRadius: 4).fill(Paper.Ink.lavender))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Paper.Ink.lavenderInk, lineWidth: 1))
+            .accessibilityLabel("Pip, staff pigeon")
     }
 }

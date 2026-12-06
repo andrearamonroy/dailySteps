@@ -119,6 +119,7 @@ private enum WPaper {
     static let pipBody = Color(red: 0xC9 / 255, green: 0xD3 / 255, blue: 0xE8 / 255)
     static let pipHat = Color(red: 0xE9 / 255, green: 0x8A / 255, blue: 0x9F / 255)
     static let beak = Color(red: 0xF2 / 255, green: 0xB5 / 255, blue: 0x44 / 255)
+    static let pipHatBand = Color(red: 0xC2 / 255, green: 0x53 / 255, blue: 0x6B / 255)
 
     static func masthead(_ size: CGFloat) -> Font { .custom("UnifrakturMaguntia", size: size) }
     static func headline(_ size: CGFloat) -> Font { .custom("DSFraunces-ExtraBold", size: size) }
@@ -167,21 +168,38 @@ private struct WidgetDoubleRule: View {
 }
 
 /// Pip in sunglasses, built from simple shapes (widgets can't animate).
+/// Pip in his gossip-reporter sunglasses, drawn exactly like the app's PipView
+/// (same 60 x 60 shapes, newsboy cap and all), but without animation for widgets.
 private struct WidgetPip: View {
     var size: CGFloat = 38
 
     var body: some View {
-        let s = size / 60
-        ZStack {
-            Ellipse().fill(WPaper.pipBody).frame(width: 40 * s, height: 34 * s).offset(y: 8 * s)
-            Circle().fill(WPaper.pipBody).frame(width: 26 * s).offset(y: -8 * s)
-            Capsule().fill(WPaper.pipHat).frame(width: 30 * s, height: 9 * s).offset(y: -17 * s)
-            HStack(spacing: 2 * s) {
-                RoundedRectangle(cornerRadius: 2 * s).fill(WPaper.ink).frame(width: 9 * s, height: 6 * s)
-                RoundedRectangle(cornerRadius: 2 * s).fill(WPaper.ink).frame(width: 9 * s, height: 6 * s)
+        Canvas { context, canvasSize in
+            let s = canvasSize.width / 60
+            func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
+                CGRect(x: x * s, y: y * s, width: w * s, height: h * s)
             }
-            .offset(y: -7 * s)
-            Circle().fill(WPaper.beak).frame(width: 5 * s).offset(y: -1 * s)
+            // Body and head
+            context.fill(Path(ellipseIn: r(10, 21, 40, 34)), with: .color(WPaper.pipBody))
+            context.fill(Path(ellipseIn: r(17, 9, 26, 26)), with: .color(WPaper.pipBody))
+            // Newsboy cap
+            var cap = Path()
+            cap.move(to: CGPoint(x: 17 * s, y: 16 * s))
+            cap.addQuadCurve(to: CGPoint(x: 43 * s, y: 16 * s), control: CGPoint(x: 30 * s, y: 2 * s))
+            cap.closeSubpath()
+            context.fill(cap, with: .color(WPaper.pipHat))
+            context.fill(Path(roundedRect: r(15, 15, 30, 4), cornerRadius: 2 * s), with: .color(WPaper.pipHatBand))
+            // Sunglasses
+            context.fill(Path(roundedRect: r(20, 20, 9, 6), cornerRadius: 2 * s), with: .color(WPaper.ink))
+            context.fill(Path(roundedRect: r(31, 20, 9, 6), cornerRadius: 2 * s), with: .color(WPaper.ink))
+            context.fill(Path(r(29, 22, 2, 1.2)), with: .color(WPaper.ink))
+            // Beak
+            var beak = Path()
+            beak.move(to: CGPoint(x: 27 * s, y: 27 * s))
+            beak.addLine(to: CGPoint(x: 30 * s, y: 31 * s))
+            beak.addLine(to: CGPoint(x: 33 * s, y: 27 * s))
+            beak.closeSubpath()
+            context.fill(beak, with: .color(WPaper.beak))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -366,7 +384,7 @@ struct PaperGossipView: View {
                     .font(WPaper.label(11))
                     .foregroundStyle(WPaper.inkSoft)
                 Spacer()
-                WidgetPip(size: 38)
+                WidgetPip(size: 44)
             }
         }
         .containerBackground(WPaper.paper, for: .widget)

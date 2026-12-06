@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Newsroom · The Daily Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500;1,9..144,700&family=Nunito:wght@400;600;800&family=Patrick+Hand&family=Patrick+Hand+SC&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --paper: #FBF3E6; --card: #fff; --ink: #4A3328; --ink-soft: #6E5446; --ink-quiet: #7A5A48;
+    --rule: #D9C7B3; --faded: #A08876; --rose: #C2536B; --blush: #FFD6DE; --peach: #FFE3D6;
+    --mint: #DDF1E8; --mint-ink: #2F6B4E; --butter: #FFF0C2; --lavender: #F3ECFA; --lavender-ink: #6C4F95; --sky: #EAF0FB;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 "Nunito", system-ui, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+  .masthead { font-family: "UnifrakturMaguntia", serif; font-size: 52px; text-align: center; margin: 0; line-height: 1.1; }
+  .dateline { display: flex; justify-content: space-between; border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink);
+    padding: 6px 0; margin: 8px 0 22px; font: 800 12px/1 "Nunito"; letter-spacing: .08em; text-transform: uppercase; }
+  .dateline .mid { color: var(--rose); }
+  h2 { font: italic 700 22px/1.2 "Fraunces", serif; margin: 0 0 10px; }
+  .kicker { font: 800 11px/1 "Nunito"; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-quiet); }
+  .grid { display: grid; grid-template-columns: 310px 1fr 320px; gap: 22px; align-items: start; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 16px; }
+  label { display: block; font: 800 11px/1 "Nunito"; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-quiet); margin: 14px 0 6px; }
+  input[type=text], input[type=date], input[type=email], input[type=password], textarea {
+    width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid var(--rule); border-radius: 6px; padding: 9px 10px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--rose); }
+  textarea { min-height: 110px; resize: vertical; }
+  .hint { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .count { float: right; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  button { font: italic 700 16px "Fraunces", serif; color: #fff; background: var(--rose); border: 1.5px solid var(--ink);
+    border-radius: 8px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  button.quiet { background: var(--card); color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .drop { border: 1.5px dashed var(--faded); border-radius: 8px; padding: 12px; text-align: center; background: var(--paper); cursor: pointer; font-size: 13px; color: var(--ink-soft); }
+  .drop img { max-width: 100%; max-height: 180px; display: block; margin: 0 auto 8px; border-radius: 6px; border: 1px solid var(--ink); }
+  .issues { list-style: none; margin: 0; padding: 0; }
+  .issues li { padding: 9px 4px; border-bottom: 1px solid var(--rule); cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+  .issues li:hover, .issues li.on { background: var(--paper); }
+  .issues .d { font: 800 11px "Nunito"; letter-spacing: .06em; color: var(--ink-quiet); width: 62px; flex: none; text-transform: uppercase; }
+  .issues .h { font: 600 14px/1.25 "Fraunces", serif; flex: 1; }
+  .tag { font: 800 10px "Nunito"; letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; flex: none; }
+  .tag.live { background: var(--mint); color: var(--mint-ink); }
+  .tag.draft { background: var(--butter); color: #7A5A10; }
+  .tag.soon { background: var(--sky); color: #2F4F7A; }
+  .tag.warn { background: var(--blush); color: #9E3550; }
+  .tag.empty { background: transparent; color: var(--faded); border: 1px dashed var(--rule); }
+  .issues .group { font: 800 11px "Nunito"; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-quiet);
+    padding: 14px 4px 6px; border-bottom: 2px solid var(--ink); cursor: default; }
+  .issues .group:hover { background: none; }
+  .issues li.gap .h { color: var(--faded); font-style: italic; font-weight: 400; }
+  .thumbs { display: flex; gap: 3px; flex: none; }
+  .thumbs img { width: 30px; height: 20px; object-fit: cover; border-radius: 3px; border: 1px solid var(--ink); }
+  .thumbs img.sq { width: 20px; }
+  .issues .rep { display: block; font: 600 11px "Nunito"; color: #9E3550; margin-top: 2px; }
+  .warnline { font: 600 12px "Nunito"; color: #9E3550; margin-top: 5px; }
+  .switch { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+  .switch input { width: 20px; height: 20px; accent-color: var(--rose); }
+  .status { font-size: 13px; min-height: 20px; margin-top: 10px; }
+  .status.err { color: var(--rose); font-weight: 800; }
+  .status.ok { color: var(--mint-ink); font-weight: 800; }
+  /* Phone preview */
+  .phone { background: var(--paper); border: 2px solid var(--ink); border-radius: 26px; padding: 18px 16px; position: sticky; top: 16px; }
+  .phone .mast { font-family: "UnifrakturMaguntia"; font-size: 26px; text-align: center; }
+  .sec { border-top: 3px double var(--ink); padding-top: 8px; margin-top: 14px; }
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-h b { font: italic 700 16px "Fraunces"; }
+  .gossip-h { font: 28px/1.05 "Patrick Hand SC", cursive; margin: 6px 0; }
+  .gossip-t { font: 18px/1.2 "Patrick Hand", cursive; color: var(--ink-soft); }
+  .gossip-b { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
+  .gossip-img, .comic-img { width: 100%; border-radius: 6px; border: 1.5px solid var(--ink); display: block; margin-top: 8px; }
+  .comic-c { font: 17px "Patrick Hand", cursive; color: var(--ink-soft); text-align: center; margin-top: 6px; }
+  .ph { background: var(--lavender); border: 1.5px dashed var(--lavender-ink); border-radius: 6px; padding: 16px; text-align: center; font-size: 12px; color: var(--lavender-ink); margin-top: 8px; }
+  .hidden { display: none !important; }
+  .center { max-width: 420px; margin: 30px auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="masthead">The Daily Steps</h1>
+  <div class="dateline"><span>Staff only</span><span class="mid">The Newsroom</span><span id="today"></span></div>
+
+  <!-- Step 1: connect (once per browser) -->
+  <section id="connect" class="panel center hidden">
+    <h2>Connect the presses</h2>
+    <p class="hint">From Supabase: Project Settings → API. Saved in this browser only.</p>
+    <label for="cfgUrl">Project URL</label>
+    <input id="cfgUrl" type="text" placeholder="https://abcdefgh.supabase.co">
+    <label for="cfgKey">anon public key</label>
+    <input id="cfgKey" type="text" placeholder="eyJhbGciOi…">
+    <div class="row" style="margin-top:16px"><button id="saveCfg">Connect</button></div>
+    <div id="cfgStatus" class="status"></div>
+  </section>
+
+  <!-- Step 2: sign in -->
+  <section id="signin" class="panel center hidden">
+    <h2>Editor sign-in</h2>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:16px">
+      <button id="signInBtn">Sign in</button>
+      <button id="resetCfg" class="quiet" type="button">Change project</button>
+    </div>
+    <div id="signinStatus" class="status"></div>
+  </section>
+
+  <!-- Step 3: the desk -->
+  <section id="desk" class="grid hidden">
+    <div class="panel">
+      <div class="sec-h"><h2 style="margin:0">Lineup</h2><button id="newBtn" class="quiet" style="padding:5px 10px;font-size:14px">+ New</button></div>
+      <ul id="issues" class="issues" style="margin-top:10px"></ul>
+      <div class="row" style="margin-top:14px"><button id="signOut" class="quiet" style="font-size:13px;padding:6px 10px">Sign out</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <span id="stateTag" class="tag draft" style="font-size:12px;padding:5px 9px">New draft</span>
+        <span id="stateText" class="hint" style="margin:0"></span>
+      </div>
+      <div class="kicker">Runs the morning of</div>
+      <input id="runDate" type="date" style="margin-top:6px">
+      <div class="hint">Every reader sees this edition on this date. Write ahead as far as you like; it stays secret until then.</div>
+
+      <div class="sec"><div class="sec-h"><b>The Gossip Column</b><span class="kicker">Section D</span></div></div>
+      <label for="gHead">Headline <span class="count" id="gHeadCount"></span></label>
+      <input id="gHead" type="text" maxlength="70" placeholder="Shoe Drama!">
+      <div class="hint">Short and spicy. Shows on the Front Page and the widget.</div>
+      <div id="gHeadWarn" class="warnline"></div>
+      <label for="gTag">Tagline <span class="count" id="gTagCount"></span></label>
+      <input id="gTag" type="text" maxlength="90" placeholder="Sneakers spotted leaving the house before 7 AM…">
+      <div id="gTagWarn" class="warnline"></div>
+      <label for="gBody">Story <span class="count" id="gBodyCount"></span></label>
+      <textarea id="gBody" maxlength="600" placeholder="The full scoop, shown when readers open the column."></textarea>
+      <label>Gossip photo</label>
+      <div class="drop" id="gDrop"><span>Click to choose a photo (optional)</span><input id="gFile" type="file" accept="image/*" class="hidden"></div>
+      <div id="gImgWarn" class="warnline"></div>
+      <div class="row" style="margin-top:6px"><button id="gClear" class="quiet hidden" type="button" style="font-size:13px;padding:5px 10px">Remove photo</button></div>
+
+      <div class="sec"><div class="sec-h"><b>The Funnies</b><span class="kicker">Starring Pip</span></div></div>
+      <label for="cTitle">Strip title</label>
+      <input id="cTitle" type="text" maxlength="40" placeholder="The Funnies">
+      <label>Comic strip image</label>
+      <div class="drop" id="cDrop"><span>Click to choose your comic (a wide strip works best)</span><input id="cFile" type="file" accept="image/*" class="hidden"></div>
+      <div id="cImgWarn" class="warnline"></div>
+      <div class="row" style="margin-top:6px"><button id="cClear" class="quiet hidden" type="button" style="font-size:13px;padding:5px 10px">Remove comic</button></div>
+      <label for="cCap">Caption</label>
+      <input id="cCap" type="text" maxlength="90" placeholder="Pip vs. the hill. The hill won.">
+      <div id="cCapWarn" class="warnline"></div>
+
+      <div class="sec row" style="justify-content:space-between">
+        <button id="deleteBtn" class="quiet hidden" type="button" style="font-size:14px">Delete</button>
+        <div class="row" style="margin-left:auto">
+          <button id="secondaryBtn" class="quiet" type="button">Save draft</button>
+          <button id="primaryBtn" type="button">Publish</button>
+        </div>
+      </div>
+      <div id="actionHint" class="hint"></div>
+      <div id="saveStatus" class="status"></div>
+    </div>
+
+    <div>
+      <div class="kicker" style="margin-bottom:8px">How it looks in the app</div>
+      <div class="phone">
+        <div class="mast">The Daily Steps</div>
+        <div class="sec">
+          <div class="sec-h"><b id="pvComicTitle">The Funnies</b><span class="kicker">Starring Pip</span></div>
+          <img id="pvComic" class="comic-img hidden" alt="">
+          <div id="pvComicPh" class="ph">No comic: Pip's built-in strip runs instead.</div>
+          <div id="pvComicCap" class="comic-c"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><b style="color:var(--lavender-ink)">The Gossip Column</b><span class="kicker">Section D</span></div>
+          <div id="pvGHead" class="gossip-h"></div>
+          <div id="pvGTag" class="gossip-t"></div>
+          <img id="pvGImg" class="gossip-img hidden" alt="">
+          <div id="pvGPh" class="ph">No photo: Pip's paparazzi drawing runs instead.</div>
+          <div id="pvGBody" class="gossip-b"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  const BUCKET = "edition-images";
+  let sb = null, current = null, editions = [];
+  const pending = { gossip: undefined, comic: undefined }; // File, null (remove) or undefined (unchanged)
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const localDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const nice = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  $("today").textContent = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+  function show(id) { for (const s of ["connect", "signin", "desk"]) $(s).classList.toggle("hidden", s !== id); }
+  function status(el, text, kind) { el.textContent = text; el.className = "status " + (kind || ""); }
+
+  // ---------- Connect ----------
+  function boot() {
+    const url = store.get("newsroom.url"), key = store.get("newsroom.key");
+    if (!url || !key) { show("connect"); return; }
+    try {
+      sb = supabase.createClient(url, key);
+    } catch (e) { show("connect"); status($("cfgStatus"), "That URL doesn't look right.", "err"); return; }
+    sb.auth.getSession().then(({ data }) => data.session ? openDesk() : show("signin"));
+  }
+  $("saveCfg").onclick = () => {
+    const url = $("cfgUrl").value.trim().replace(/\/+$/, ""), key = $("cfgKey").value.trim();
+    if (!/^https:\/\/.+\.supabase\.co$/.test(url) || key.length < 20) { status($("cfgStatus"), "Paste the Project URL (https://….supabase.co) and the anon key.", "err"); return; }
+    store.set("newsroom.url", url); store.set("newsroom.key", key); boot();
+  };
+  $("resetCfg").onclick = () => { store.del("newsroom.url"); store.del("newsroom.key"); show("connect"); };
+
+  // ---------- Sign in ----------
+  $("signInBtn").onclick = async () => {
+    status($("signinStatus"), "Checking your press pass…");
+    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    if (error) { status($("signinStatus"), error.message, "err"); return; }
+    status($("signinStatus"), ""); openDesk();
+  };
+  $("signOut").onclick = async () => { await sb.auth.signOut(); show("signin"); };
+
+  // ---------- Desk ----------
+  async function openDesk() {
+    show("desk");
+    await loadIssues();
+    const today = localDay(new Date());
+    const taken = new Set(editions.map((e) => e.run_date));
+    let d = new Date(); while (taken.has(localDay(d))) d.setDate(d.getDate() + 1);
+    if (!current) fill(editions.find((e) => e.run_date === today) || blank(localDay(d)));
+  }
+  // ---------- Repeats ----------
+  const norm = (t) => (t || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  function similar(a, b) {
+    a = norm(a); b = norm(b);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const wa = new Set(a.split(" ")), wb = new Set(b.split(" "));
+    if (Math.min(wa.size, wb.size) < 3) return false;
+    let shared = 0; for (const w of wa) if (wb.has(w)) shared++;
+    return shared / new Set([...wa, ...wb]).size >= 0.6;
+  }
+  // Pictures uploaded by this Newsroom carry a fingerprint of the original file in their name.
+  const fingerprintOf = (url) => ((url || "").match(/-([0-9a-f]{12})\.(?:jpg|jpeg|png|gif|webp|heic)$/i) || [])[1] || null;
+  async function fingerprint(file) {
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    return [...new Uint8Array(digest)].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  /** Other editions that share a headline, tagline, caption or picture with `e`. */
+  function repeatsOf(e, others = editions) {
+    const found = [];
+    for (const o of others) {
+      if (o.run_date === e.run_date) continue;
+      const what = [];
+      if (similar(e.gossip_headline, o.gossip_headline)) what.push("headline");
+      if (similar(e.gossip_tagline, o.gossip_tagline)) what.push("tagline");
+      if (similar(e.comic_caption, o.comic_caption)) what.push("caption");
+      const fg = fingerprintOf(e.gossip_image_url), fc = fingerprintOf(e.comic_image_url);
+      if (fg && [fingerprintOf(o.gossip_image_url), fingerprintOf(o.comic_image_url)].includes(fg)) what.push("photo");
+      if (fc && [fingerprintOf(o.gossip_image_url), fingerprintOf(o.comic_image_url)].includes(fc)) what.push("comic");
+      if (what.length) found.push({ other: o, what });
+    }
+    return found;
+  }
+
+  // ---------- Lineup ----------
+  async function loadIssues() {
+    const { data, error } = await sb.from("daily_editions").select("*").order("run_date", { ascending: false }).limit(120);
+    if (error) { status($("saveStatus"), "Couldn't load issues: " + error.message, "err"); return; }
+    editions = data || [];
+    const byDate = new Map(editions.map((e) => [e.run_date, e]));
+    const list = $("issues"); list.textContent = "";
+    const group = (text) => { const li = document.createElement("li"); li.className = "group"; li.textContent = text; list.append(li); };
+
+    group("Next 14 days");
+    const start = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const day = localDay(d);
+      const e = byDate.get(day);
+      list.append(e ? row(e) : gapRow(day));
+    }
+    const later = editions.filter((e) => e.run_date > localDay(new Date(start.getTime() + 13 * 864e5))).reverse();
+    if (later.length) { group("Further ahead"); for (const e of later) list.append(row(e)); }
+    const past = editions.filter((e) => e.run_date < localDay(start));
+    if (past.length) { group("Already ran"); for (const e of past) list.append(row(e)); }
+  }
+  function row(e) {
+    const li = document.createElement("li");
+    if (current && current.run_date === e.run_date) li.classList.add("on");
+    const d = document.createElement("span"); d.className = "d"; d.textContent = nice(e.run_date);
+    const thumbs = document.createElement("span"); thumbs.className = "thumbs";
+    if (e.comic_image_url) { const i = document.createElement("img"); i.src = e.comic_image_url; i.alt = ""; thumbs.append(i); }
+    if (e.gossip_image_url) { const i = document.createElement("img"); i.src = e.gossip_image_url; i.alt = ""; i.className = "sq"; thumbs.append(i); }
+    const h = document.createElement("span"); h.className = "h"; h.textContent = e.gossip_headline || e.comic_title || "(untitled)";
+    const reps = repeatsOf(e);
+    if (reps.length) {
+      const r = document.createElement("span"); r.className = "rep";
+      r.textContent = "Repeats " + reps.map((x) => `${nice(x.other.run_date)} (${x.what.join(", ")})`).join("; ");
+      h.append(r);
+    }
+    const st = stateOf(e);
+    const t = document.createElement("span"); t.className = "tag " + (reps.length ? "warn" : st.cls);
+    t.textContent = reps.length ? "Repeat" : st.short;
+    li.append(d, thumbs, h, t); li.onclick = () => fill(e);
+    return li;
+  }
+  function gapRow(day) {
+    const li = document.createElement("li"); li.className = "gap";
+    if (current && !current.id && current.run_date === day) li.classList.add("on");
+    const d = document.createElement("span"); d.className = "d"; d.textContent = nice(day);
+    const h = document.createElement("span"); h.className = "h"; h.textContent = "Empty: Pip's built-in runs";
+    const t = document.createElement("span"); t.className = "tag empty"; t.textContent = "+ Write";
+    li.append(d, h, t); li.onclick = () => fill(blank(day));
+    return li;
+  }
+
+  // Live warnings while writing
+  const fileFingerprints = { gossip: null, comic: null };
+  function checkRepeats() {
+    const draft = {
+      run_date: $("runDate").value || (current && current.run_date),
+      gossip_headline: $("gHead").value, gossip_tagline: $("gTag").value, comic_caption: $("cCap").value,
+    };
+    const say = (id, field) => {
+      const hit = editions.find((o) => o.run_date !== draft.run_date && similar(draft[field], o[field]));
+      $(id).textContent = hit ? `Sounds like ${nice(hit.run_date)}: \u201C${hit[field]}\u201D` : "";
+    };
+    say("gHeadWarn", "gossip_headline"); say("gTagWarn", "gossip_tagline"); say("cCapWarn", "comic_caption");
+    for (const [slot, id] of [["gossip", "gImgWarn"], ["comic", "cImgWarn"]]) {
+      const fp = fileFingerprints[slot];
+      const hit = fp && editions.find((o) => o.run_date !== draft.run_date &&
+        [fingerprintOf(o.gossip_image_url), fingerprintOf(o.comic_image_url)].includes(fp));
+      $(id).textContent = hit ? `This picture already ran on ${nice(hit.run_date)}.` : "";
+    }
+  }
+
+  const blank = (date) => ({ run_date: date, gossip_headline: "", gossip_tagline: "", gossip_body: "", gossip_image_url: null,
+    comic_title: "", comic_caption: "", comic_image_url: null, published: false });
+
+  function fill(e) {
+    current = { ...e };
+    pending.gossip = undefined; pending.comic = undefined;
+    fileFingerprints.gossip = null; fileFingerprints.comic = null;
+    $("runDate").value = e.run_date;
+    $("gHead").value = e.gossip_headline || ""; $("gTag").value = e.gossip_tagline || ""; $("gBody").value = e.gossip_body || "";
+    $("cTitle").value = e.comic_title || ""; $("cCap").value = e.comic_caption || "";
+    $("deleteBtn").classList.toggle("hidden", !e.id);
+    $("deleteBtn").dataset.armed = ""; $("deleteBtn").textContent = "Delete";
+    updateActions();
+    setDrop("g", e.gossip_image_url); setDrop("c", e.comic_image_url);
+    status($("saveStatus"), ""); preview(); loadIssues().then(checkRepeats);
+  }
+  $("newBtn").onclick = () => {
+    const taken = new Set(editions.map((e) => e.run_date));
+    let d = new Date(); while (taken.has(localDay(d))) d.setDate(d.getDate() + 1);
+    fill(blank(localDay(d)));
+  };
+
+  // ---------- Images ----------
+  function setDrop(prefix, src) {
+    const drop = $(prefix + "Drop"), input = $(prefix + "File");
+    drop.textContent = "";
+    if (src) { const img = document.createElement("img"); img.src = src; img.alt = ""; drop.append(img); }
+    const span = document.createElement("span");
+    span.textContent = src ? "Click to replace" : (prefix === "g" ? "Click to choose a photo (optional)" : "Click to choose your comic (a wide strip works best)");
+    drop.append(span, input);
+    $(prefix + "Clear").classList.toggle("hidden", !src);
+  }
+  for (const [prefix, slot] of [["g", "gossip"], ["c", "comic"]]) {
+    $(prefix + "Drop").onclick = (ev) => { if (ev.target.tagName !== "INPUT") $(prefix + "File").click(); };
+    $(prefix + "File").onchange = (ev) => {
+      const file = ev.target.files[0]; if (!file) return;
+      pending[slot] = file; setDrop(prefix, URL.createObjectURL(file)); preview();
+      fingerprint(file).then((fp) => { fileFingerprints[slot] = fp; checkRepeats(); }).catch(() => {});
+    };
+    $(prefix + "Clear").onclick = () => { pending[slot] = null; fileFingerprints[slot] = null; setDrop(prefix, null); preview(); checkRepeats(); };
+  }
+
+  // Shrinks big phone photos before upload: max 1600 px wide, JPEG (PNG kept for drawings).
+  async function prepare(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 1.5e6) return { blob: file, ext: (file.name.split(".").pop() || "jpg").toLowerCase() };
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const png = file.type === "image/png";
+    const blob = await new Promise((r) => canvas.toBlob(r, png ? "image/png" : "image/jpeg", 0.85));
+    return { blob, ext: png ? "png" : "jpg" };
+  }
+  async function upload(file, date, kind) {
+    const label = kind === "comic" ? "The comic strip image" : "The gossip photo";
+    let prepared;
+    try { prepared = await prepare(file); }
+    catch { throw new Error(`${label} couldn't be opened. Try saving it as a PNG or JPG first.`); }
+    const { blob, ext } = prepared;
+    let fp = Date.now().toString(16);
+    try { fp = await fingerprint(file); } catch {}
+    const path = `${date}/${kind}-${Date.now().toString(36)}-${fp}.${ext}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { upsert: false, contentType: blob.type || undefined });
+    if (error) {
+      const why = /row-level security/i.test(error.message)
+        ? "Supabase didn't allow the upload. Check that you're signed in with the editor email from setup.sql."
+        : error.message;
+      throw new Error(`${label} didn't upload. ${why}`);
+    }
+    return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  // ---------- Save / delete ----------
+  // ---------- State and actions ----------
+  function stateOf(e) {
+    if (!e || !e.published) return { cls: "draft", short: "Draft", long: e && e.id ? "Draft" : "New draft" };
+    const today = localDay(new Date());
+    if (e.run_date > today) return { cls: "soon", short: "Scheduled", long: "Scheduled for " + nice(e.run_date) };
+    if (e.run_date === today) return { cls: "live", short: "Live", long: "Live today" };
+    return { cls: "live", short: "Ran", long: "Already ran" };
+  }
+  function updateActions() {
+    const st = stateOf(current);
+    const date = $("runDate").value || current.run_date;
+    $("stateTag").className = "tag " + st.cls; $("stateTag").textContent = st.long;
+    if (current.published) {
+      $("stateText").textContent = st.cls === "soon" ? "Goes live by itself the morning of " + nice(date) : "Readers can see this edition";
+      $("primaryBtn").textContent = "Save changes";
+      $("secondaryBtn").textContent = "Unpublish";
+      $("actionHint").textContent = st.cls === "soon"
+        ? "Nothing else to do: it publishes itself on its date. Save changes keeps it scheduled; Unpublish turns it back into a draft."
+        : "Save changes updates what readers see. Unpublish hides it again and keeps it as a draft.";
+    } else {
+      const today = localDay(new Date());
+      $("stateText").textContent = "Only you can see this";
+      $("secondaryBtn").textContent = "Save draft";
+      if (date && date > today) {
+        $("primaryBtn").textContent = "Schedule for " + nice(date);
+        $("actionHint").textContent = "Schedule it and you're done: it goes live by itself the morning of " + nice(date) + ". Save draft if you're still working on it.";
+      } else {
+        $("primaryBtn").textContent = "Publish now";
+        $("actionHint").textContent = "Publish now puts it in readers' papers right away. Save draft if you're still working on it.";
+      }
+    }
+  }
+  $("runDate").addEventListener("change", updateActions);
+  // Primary: publish a draft, or save changes to a published edition. Secondary: save draft, or unpublish.
+  $("primaryBtn").onclick = () => save(true);
+  $("secondaryBtn").onclick = () => save(false);
+
+  async function save(publish) {
+    const date = $("runDate").value;
+    if (!date) { status($("saveStatus"), "Pick the date this edition runs.", "err"); return; }
+    if (publish && !$("gHead").value.trim() && !(pending.comic || (pending.comic === undefined && current.comic_image_url))) {
+      status($("saveStatus"), "Add a gossip headline or a comic before publishing.", "err"); return;
+    }
+    for (const b of ["primaryBtn", "secondaryBtn"]) $(b).disabled = true;
+    status($("saveStatus"), publish ? "Sending to the presses…" : "Saving…");
+    try {
+      let gUrl = current.gossip_image_url, cUrl = current.comic_image_url;
+      if (pending.gossip) gUrl = await upload(pending.gossip, date, "gossip"); else if (pending.gossip === null) gUrl = null;
+      if (pending.comic) cUrl = await upload(pending.comic, date, "comic"); else if (pending.comic === null) cUrl = null;
+      const row = {
+        run_date: date,
+        gossip_headline: $("gHead").value.trim() || null, gossip_tagline: $("gTag").value.trim() || null,
+        gossip_body: $("gBody").value.trim() || null, gossip_image_url: gUrl,
+        comic_title: $("cTitle").value.trim() || null, comic_caption: $("cCap").value.trim() || null, comic_image_url: cUrl,
+        published: publish,
+      };
+      const query = current.id
+        ? sb.from("daily_editions").update(row).eq("id", current.id).select().single()
+        : sb.from("daily_editions").insert(row).select().single();
+      const { data, error } = await query;
+      if (error) {
+        if (error.code === "23505") throw new Error("There's already an edition for " + nice(date) + ". Open it from the list on the left.");
+        if (/row-level security/i.test(error.message)) throw new Error("Supabase didn't allow saving. Check that you're signed in with the editor email from setup.sql.");
+        throw new Error(error.message);
+      }
+      await loadIssues(); fill(data);
+      const st = stateOf(data);
+      status($("saveStatus"),
+        !data.published ? "Draft saved. Readers can't see it yet."
+        : st.cls === "soon" ? "Scheduled! It goes live by itself the morning of " + nice(data.run_date) + "."
+        : "Published! Readers see it now.", "ok");
+    } catch (e) {
+      status($("saveStatus"), e.message, "err");
+    } finally { for (const b of ["primaryBtn", "secondaryBtn"]) $(b).disabled = false; }
+  }
+  $("deleteBtn").onclick = async () => {
+    if (!current.id) return;
+    const sure = $("deleteBtn").dataset.armed === "1";
+    if (!sure) { $("deleteBtn").dataset.armed = "1"; $("deleteBtn").textContent = "Click again to delete"; setTimeout(() => { $("deleteBtn").dataset.armed = ""; $("deleteBtn").textContent = "Delete"; }, 3000); return; }
+    const { error } = await sb.from("daily_editions").delete().eq("id", current.id);
+    if (error) { status($("saveStatus"), error.message, "err"); return; }
+    current = null; await openDesk(); status($("saveStatus"), "Deleted.", "ok");
+  };
+
+  // ---------- Preview ----------
+  function preview() {
+    const gHead = $("gHead").value, gTag = $("gTag").value, gBody = $("gBody").value;
+    $("gHeadCount").textContent = `${gHead.length}/70`; $("gTagCount").textContent = `${gTag.length}/90`; $("gBodyCount").textContent = `${gBody.length}/600`;
+    $("pvGHead").textContent = gHead || "Your headline here";
+    $("pvGTag").textContent = gTag; $("pvGBody").textContent = gBody;
+    $("pvComicTitle").textContent = $("cTitle").value || "The Funnies";
+    $("pvComicCap").textContent = $("cCap").value;
+    const gImg = $("gDrop").querySelector("img"), cImg = $("cDrop").querySelector("img");
+    $("pvGImg").classList.toggle("hidden", !gImg); $("pvGPh").classList.toggle("hidden", !!gImg); if (gImg) $("pvGImg").src = gImg.src;
+    $("pvComic").classList.toggle("hidden", !cImg); $("pvComicPh").classList.toggle("hidden", !!cImg); if (cImg) $("pvComic").src = cImg.src;
+  }
+  for (const id of ["gHead", "gTag", "gBody", "cTitle", "cCap"]) $(id).addEventListener("input", () => { preview(); checkRepeats(); });
+  $("runDate").addEventListener("change", checkRepeats);
+
+  boot();
+})();
+</script>
+</body>
+</html>

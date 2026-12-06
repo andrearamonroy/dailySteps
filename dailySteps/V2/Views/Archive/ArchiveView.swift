@@ -177,7 +177,11 @@ struct WeekReview: View {
             SectionHeader(title: "This Week's Headlines", label: "Tap to reread")
                 .padding(.top, 18)
             ForEach(viewModel.weekBars) { bar in
-                if bar.steps == 0 {
+                if !bar.isOnFile {
+                    // Before your first day with the paper.
+                    HeadlineRow(label: bar.label.uppercased(), headline: "Before your first edition", value: "\u{2013}")
+                        .opacity(0.4)
+                } else if bar.steps == 0 {
                     // No steps on file: no paper printed that day.
                     HeadlineRow(label: bar.label.uppercased(), headline: "No edition on file", value: "\u{2013}")
                         .opacity(0.55)
@@ -186,7 +190,8 @@ struct WeekReview: View {
                         HeadlineRow(label: bar.label.uppercased(),
                                     headline: viewModel.edition(for: summary)?.headline ?? "",
                                     value: bar.steps.formatted(),
-                                    highlight: bar.metGoal)
+                                    highlight: bar.metGoal,
+                                    isLink: true)
                     }
                     .buttonStyle(PressButtonStyle(sound: .rustle))
                 }
@@ -350,7 +355,7 @@ struct MonthReview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                monthArrow(title: "\u{2190} Prev.", enabled: viewModel.canGoToPreviousMonth, label: "Previous month") {
+                monthArrow(title: "\u{2039} Prev", enabled: viewModel.canGoToPreviousMonth, label: "Previous month") {
                     viewModel.previousMonth()
                 }
                 Spacer()
@@ -359,7 +364,7 @@ struct MonthReview: View {
                     .foregroundStyle(Paper.Ink.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                monthArrow(title: "Next \u{2192}", enabled: viewModel.canGoToNextMonth, label: "Next month") {
+                monthArrow(title: "Next \u{203A}", enabled: viewModel.canGoToNextMonth, label: "Next month") {
                     viewModel.nextMonth()
                 }
             }
@@ -423,7 +428,8 @@ struct MonthReview: View {
                                     headline: story.headline,
                                     value: story.summary.date.formatted(.dateTime.month(.abbreviated).day()).uppercased(),
                                     highlight: true,
-                                    bigLabel: true)
+                                    bigLabel: true,
+                                    isLink: true)
                     }
                     .buttonStyle(PressButtonStyle(sound: .rustle))
                 }
@@ -447,11 +453,8 @@ struct MonthReview: View {
     private func monthArrow(title: String, enabled: Bool, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(Paper.Typeface.italicBold(14))
-                .foregroundStyle(enabled ? Paper.Ink.inkQuiet : Paper.Ink.rule)
-                .frame(minWidth: 64, minHeight: Paper.Space.tapTarget)
         }
-        .buttonStyle(PressButtonStyle(sound: .rustle))
+        .buttonStyle(TicketButtonStyle(fill: Paper.Ink.card, ink: Paper.Ink.ink, isEnabled: enabled, sound: .rustle))
         .disabled(!enabled)
         .accessibilityLabel(label)
     }
@@ -476,7 +479,7 @@ struct MonthDayCell: View {
 
     var body: some View {
         if let dayNumber = cell.dayNumber {
-            if let summary = cell.summary {
+            if let summary = cell.summary, summary.steps > 0 {
                 ArchiveDayLink(summary: summary, viewModel: viewModel) {
                     tile(dayNumber: dayNumber)
                 }
@@ -533,6 +536,8 @@ struct HeadlineRow: View {
     let value: String
     var highlight = false
     var bigLabel = false
+    /// Tappable rows end with a "›" so they read as links.
+    var isLink = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -549,6 +554,12 @@ struct HeadlineRow: View {
             Text(value)
                 .font(Paper.Typeface.body(12, weight: .extraBold))
                 .foregroundStyle(highlight ? Paper.Ink.rose : Paper.Ink.inkQuiet)
+            if isLink {
+                Text("\u{203A}")
+                    .font(Paper.Typeface.italicBold(18))
+                    .foregroundStyle(Paper.Ink.inkQuiet)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 9)
         .frame(minHeight: Paper.Space.tapTarget)

@@ -47,14 +47,8 @@ struct SuccessPopup: View {
                 Button("Back to the \(backTitle.lowercased())", action: onBack)
                     .buttonStyle(PrimaryPaperButtonStyle(sound: .rustle))
                     .padding(.top, 4)
-                Button(action: onStay) {
-                    Text("Stay on this page")
-                        .font(Paper.Typeface.italicBold(14))
-                        .underline()
-                        .foregroundStyle(Paper.Ink.ink)
-                        .frame(minHeight: 36)
-                }
-                .buttonStyle(PressButtonStyle())
+                Button("Stay on this page", action: onStay)
+                    .buttonStyle(TicketButtonStyle(fill: Paper.Ink.card, ink: Paper.Ink.ink, fullWidth: true))
             }
             .padding(22)
             .background(RoundedRectangle(cornerRadius: 12).fill(Paper.Ink.paper))

@@ -68,19 +68,23 @@ extension WidgetSnapshotWriter {
         let steps = model.steps.todaySteps
         let weekday = Calendar.current.component(.weekday, from: Date())
         let engine = EditionEngine.shared
-        let edition = engine.makeEdition(
+        var edition = engine.makeEdition(
             days: days,
             goal: goal,
             restWeekdays: goals.restWeekdays,
             joinedDate: model.profile.joinedDate
         )
+        let desk = await EditorsDeskService.shared.desk(for: Date())
+        edition?.apply(desk)
+        // New readers have no edition yet, but still get the Newsroom's gossip on the widget.
+        let deskGossip: String = (desk?.hasGossip ?? false) ? (desk?.gossipHeadline ?? "") : ""
         write(PaperWidgetSnapshot(
             day: RumorMillStore.key(for: Date()),
             goal: goal,
             todaySteps: steps,
             earlyProof: engine.earlyProof(steps: steps, goal: goal, isRestDay: goals.restWeekdays.contains(weekday)),
             headline: edition?.headline ?? "",
-            gossipHeadline: edition?.gossip.headline ?? "",
+            gossipHeadline: edition?.gossip.headline ?? deskGossip,
             streak: edition?.streak ?? 0,
             issueNumber: edition?.issueNumber ?? 1
         ))
