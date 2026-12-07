@@ -408,7 +408,9 @@ struct GossipTeaser: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
                     if let photo = edition.gossipImageURL {
-                        RemoteImage(url: photo) { PipView(look: .sunglasses, size: 86) }
+                        RemoteImage(url: photo, position: UnitPoint(x: edition.gossipImagePosX, y: edition.gossipImagePosY)) {
+                            PipView(look: .sunglasses, size: 86)
+                        }
                             .frame(width: 92, height: 92)
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                             .overlay(RoundedRectangle(cornerRadius: 6).stroke(Paper.Ink.ink, lineWidth: 1.5))

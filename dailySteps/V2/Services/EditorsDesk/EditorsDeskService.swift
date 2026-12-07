@@ -24,6 +24,9 @@ struct EditorsDesk: Codable, Hashable {
     let comicTitle: String?
     let comicCaption: String?
     let comicImageUrl: String?
+    /// Where the gossip photo sits when it's cropped: 0 = left/top, 0.5 = center, 1 = right/bottom.
+    let gossipImagePosX: Double?
+    let gossipImagePosY: Double?
 
     var gossipImageURL: URL? { Self.url(gossipImageUrl) }
     var comicImageURL: URL? { Self.url(comicImageUrl) }
@@ -87,7 +90,8 @@ final class EditorsDeskService: @unchecked Sendable {
     private func fetch(dayKey: String) async -> [EditorsDesk]? {
         var components = URLComponents(string: SupabaseConfig.url + "/rest/v1/daily_editions")
         components?.queryItems = [
-            URLQueryItem(name: "select", value: "run_date,gossip_headline,gossip_tagline,gossip_body,gossip_image_url,comic_title,comic_caption,comic_image_url"),
+            // Every column, so new Newsroom fields never break older versions of the app.
+            URLQueryItem(name: "select", value: "*"),
             URLQueryItem(name: "run_date", value: "eq.\(dayKey)"),
             URLQueryItem(name: "published", value: "is.true"),
             URLQueryItem(name: "limit", value: "1")
@@ -148,6 +152,8 @@ extension Edition {
                                 body: desk.gossipBody ?? "")
         }
         gossipImageURL = desk.gossipImageURL
+        gossipImagePosX = min(1, max(0, desk.gossipImagePosX ?? 0.5))
+        gossipImagePosY = min(1, max(0, desk.gossipImagePosY ?? 0.5))
         if let image = desk.comicImageURL {
             comicStrip = ComicStrip(imageURL: image,
                                     title: desk.comicTitle ?? "",

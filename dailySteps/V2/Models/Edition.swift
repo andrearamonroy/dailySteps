@@ -32,6 +32,9 @@ struct Edition: Hashable {
 
     /// From the Editor's Desk (the Newsroom), when you wrote that day's paper.
     var gossipImageURL: URL? = nil
+    /// Where the gossip photo sits when cropped (set in the Newsroom). 0.5, 0.5 is the center.
+    var gossipImagePosX: Double = 0.5
+    var gossipImagePosY: Double = 0.5
     var comicStrip: ComicStrip? = nil
 }
 

@@ -14,6 +14,7 @@ struct GossipView: View {
     @Environment(\.book) private var book
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: GossipViewModel?
+    @State private var tipFiled = false
 
     var body: some View {
         Group {
@@ -50,6 +51,19 @@ struct GossipView: View {
                     .zIndex(1)
             }
         }
+        .overlay {
+            if tipFiled {
+                SuccessPopup(stamp: "Tip Filed",
+                             stampColor: Paper.Ink.lavenderInk,
+                             pipLook: .sunglasses,
+                             message: "The newsroom has your scoop. If it runs, you'll spot it in the Gossip Column.",
+                             note: "Pip reads every tip before anything is printed.",
+                             backTitle: "Front Page",
+                             onBack: { goBack() },
+                             onStay: { withAnimation(.easeOut(duration: 0.2)) { tipFiled = false } })
+                    .transition(.opacity)
+            }
+        }
         .animation(.easeOut(duration: 0.2), value: viewModel.showsVoteFiled)
     }
 
@@ -79,6 +93,9 @@ struct GossipView: View {
 
                 RumorMill(viewModel: viewModel)
                     .padding(.top, 16)
+
+                TipBox { withAnimation(.easeOut(duration: 0.2)) { tipFiled = true } }
+                    .padding(.top, 20)
             }
             .padding(.horizontal, Paper.Space.pageSide)
             .padding(.bottom, 28)
@@ -101,8 +118,10 @@ struct GossipView: View {
             }
             VStack(spacing: 4) {
                 Group {
-                    if let photo = viewModel.edition?.gossipImageURL {
-                        RemoteImage(url: photo) { PaparazziArt() }
+                    if let edition = viewModel.edition, let photo = edition.gossipImageURL {
+                        RemoteImage(url: photo, position: UnitPoint(x: edition.gossipImagePosX, y: edition.gossipImagePosY)) {
+                            PaparazziArt()
+                        }
                     } else {
                         PaparazziArt()
                     }

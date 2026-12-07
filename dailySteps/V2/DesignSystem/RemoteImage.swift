@@ -51,13 +51,29 @@ actor RemoteImageCache {
 struct RemoteImage<Placeholder: View>: View {
     let url: URL
     var contentMode: ContentMode = .fill
+    /// With .fill, which part of the picture stays in view: (0,0) top-left, (0.5,0.5) center, (1,1) bottom-right.
+    var position: UnitPoint = .center
     @ViewBuilder var placeholder: () -> Placeholder
 
     @State private var image: UIImage?
 
     var body: some View {
         Group {
-            if let image {
+            if let image, contentMode == .fill {
+                // Fill the box, then slide the picture so `position` decides what's cropped.
+                // Same rule as CSS object-position, which the Newsroom's preview uses.
+                GeometryReader { geo in
+                    let box = geo.size
+                    let scale = max(box.width / max(image.size.width, 1), box.height / max(image.size.height, 1))
+                    let width = image.size.width * scale
+                    let height = image.size.height * scale
+                    Image(uiImage: image)
+                        .resizable()
+                        .frame(width: width, height: height)
+                        .offset(x: (box.width - width) * position.x, y: (box.height - height) * position.y)
+                }
+                .clipped()
+            } else if let image {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)

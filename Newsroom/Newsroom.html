@@ -60,6 +60,13 @@
   .thumbs img.sq { width: 20px; }
   .issues .rep { display: block; font: 600 11px "Nunito"; color: #9E3550; margin-top: 2px; }
   .warnline { font: 600 12px "Nunito"; color: #9E3550; margin-top: 5px; }
+  .tip { display: block !important; cursor: default !important; }
+  .tip .meta { font: 800 11px "Nunito"; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-quiet); }
+  .tip .txt { font: 17px/1.25 "Patrick Hand", cursive; margin: 4px 0 6px; white-space: pre-wrap; }
+  .tip .pics { display: flex; gap: 6px; margin-bottom: 6px; }
+  .tip .pics img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--ink); cursor: pointer; }
+  .tip .pics img.on { outline: 3px solid var(--rose); }
+  .tip button { font-size: 13px; padding: 4px 9px; }
   .switch { display: flex; align-items: center; gap: 8px; font-weight: 800; }
   .switch input { width: 20px; height: 20px; accent-color: var(--rose); }
   .status { font-size: 13px; min-height: 20px; margin-top: 10px; }
@@ -75,6 +82,13 @@
   .gossip-t { font: 18px/1.2 "Patrick Hand", cursive; color: var(--ink-soft); }
   .gossip-b { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
   .gossip-img, .comic-img { width: 100%; border-radius: 6px; border: 1.5px solid var(--ink); display: block; margin-top: 8px; }
+  .crop { object-fit: cover; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
+  .crop:active { cursor: grabbing; }
+  #pvGImg.crop { aspect-ratio: 357 / 210; }
+  .sq-wrap { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .sq-wrap img { width: 92px; height: 92px; border-radius: 6px; border: 1.5px solid var(--ink); }
+  .pos { display: grid; grid-template-columns: 88px 1fr; gap: 6px 10px; align-items: center; margin-top: 8px; font: 600 12px "Nunito"; color: var(--ink-soft); }
+  .pos input[type=range] { accent-color: var(--rose); width: 100%; }
   .comic-c { font: 17px "Patrick Hand", cursive; color: var(--ink-soft); text-align: center; margin-top: 6px; }
   .ph { background: var(--lavender); border: 1.5px dashed var(--lavender-ink); border-radius: 6px; padding: 16px; text-align: center; font-size: 12px; color: var(--lavender-ink); margin-top: 8px; }
   .hidden { display: none !important; }
@@ -115,6 +129,11 @@
   <!-- Step 3: the desk -->
   <section id="desk" class="grid hidden">
     <div class="panel">
+      <div class="row" style="gap:6px;margin-bottom:8px">
+        <button id="showLineup" type="button" style="font-size:14px;padding:5px 12px">Lineup</button>
+        <button id="showTips" class="quiet" type="button" style="font-size:14px;padding:5px 12px">Tips <span id="tipCount"></span></button>
+      </div>
+      <div id="lineupPane">
       <div class="sec-h"><h2 style="margin:0">Lineup</h2><button id="newBtn" class="quiet" style="padding:5px 10px;font-size:14px">+ New</button></div>
       <div style="margin-top:10px">
         <button id="importBtn" class="quiet" type="button" style="font-size:13px;padding:6px 10px">Import Pip's drafts</button>
@@ -123,6 +142,13 @@
         <div id="importStatus" class="status"></div>
       </div>
       <ul id="issues" class="issues" style="margin-top:10px"></ul>
+      </div>
+      <div id="tipsPane" class="hidden">
+        <div class="sec-h"><h2 style="margin:0">Tips inbox</h2><button id="refreshTips" class="quiet" type="button" style="padding:5px 10px;font-size:13px">Refresh</button></div>
+        <div class="hint">From readers. Nothing here is public. "Use it" copies the tip into the edition you have open.</div>
+        <div id="tipStatus" class="status"></div>
+        <ul id="tips" class="issues" style="margin-top:6px"></ul>
+      </div>
       <div class="row" style="margin-top:14px"><button id="signOut" class="quiet" style="font-size:13px;padding:6px 10px">Sign out</button></div>
     </div>
 
@@ -146,8 +172,18 @@
       <label for="gBody">Story <span class="count" id="gBodyCount"></span></label>
       <textarea id="gBody" maxlength="600" placeholder="The full scoop, shown when readers open the column."></textarea>
       <label>Gossip photo</label>
-      <div class="drop" id="gDrop"><span>Click to choose a photo (optional)</span><input id="gFile" type="file" accept="image/*" class="hidden"></div>
+      <div class="drop" id="gDrop"><span>Click to choose a photo (optional)</span><input id="gFile" type="file" accept="image/*" multiple class="hidden"></div>
+      <div class="hint">Pick up to 3 photos and they're placed side by side in one banner. The middle one shows on the Front Page.</div>
       <div id="gImgWarn" class="warnline"></div>
+      <div id="posBox" class="hidden">
+        <label style="margin-top:12px">Position on the phone</label>
+        <div class="hint">Drag the photo in the phone preview on the right, or use these. Center is the default.</div>
+        <div class="pos">
+          <span>Left ↔ Right</span><input id="posX" type="range" min="0" max="100" step="1" value="50">
+          <span>Higher ↔ Lower</span><input id="posY" type="range" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="row" style="margin-top:6px"><button id="posCenter" class="quiet" type="button" style="font-size:13px;padding:5px 10px">Center it</button></div>
+      </div>
       <div class="row" style="margin-top:6px"><button id="gClear" class="quiet hidden" type="button" style="font-size:13px;padding:5px 10px">Remove photo</button></div>
 
       <div class="sec"><div class="sec-h"><b>The Funnies</b><span class="kicker">Starring Pip</span></div></div>
@@ -186,7 +222,11 @@
           <div class="sec-h"><b style="color:var(--lavender-ink)">The Gossip Column</b><span class="kicker">Section D</span></div>
           <div id="pvGHead" class="gossip-h"></div>
           <div id="pvGTag" class="gossip-t"></div>
-          <img id="pvGImg" class="gossip-img hidden" alt="">
+          <img id="pvGImg" class="gossip-img crop hidden" alt="Gossip page crop" draggable="false">
+          <div id="pvSquare" class="sq-wrap hidden">
+            <img id="pvGSq" class="crop" alt="Front Page crop" draggable="false">
+            <span class="hint" style="margin:0">Front Page gossip box. Drag either picture to move the photo.</span>
+          </div>
           <div id="pvGPh" class="ph">No photo: Pip's paparazzi drawing runs instead.</div>
           <div id="pvGBody" class="gossip-b"></div>
         </div>
@@ -243,6 +283,7 @@
   // ---------- Desk ----------
   async function openDesk() {
     show("desk");
+    loadTips();
     await loadIssues();
     const today = localDay(new Date());
     const taken = new Set(editions.map((e) => e.run_date));
@@ -369,6 +410,7 @@
     $("deleteBtn").dataset.armed = ""; $("deleteBtn").textContent = "Delete";
     updateActions();
     setDrop("g", e.gossip_image_url); setDrop("c", e.comic_image_url);
+    setPos(e.gossip_image_pos_x ?? 0.5, e.gossip_image_pos_y ?? 0.5);
     status($("saveStatus"), ""); preview(); loadIssues().then(checkRepeats);
   }
   $("newBtn").onclick = () => {
@@ -389,9 +431,17 @@
   }
   for (const [prefix, slot] of [["g", "gossip"], ["c", "comic"]]) {
     $(prefix + "Drop").onclick = (ev) => { if (ev.target.tagName !== "INPUT") $(prefix + "File").click(); };
-    $(prefix + "File").onchange = (ev) => {
-      const file = ev.target.files[0]; if (!file) return;
-      pending[slot] = file; setDrop(prefix, URL.createObjectURL(file)); preview();
+    $(prefix + "File").onchange = async (ev) => {
+      const picked = [...ev.target.files].slice(0, slot === "gossip" ? 3 : 1);
+      if (!picked.length) return;
+      let file = picked[0];
+      if (picked.length > 1) {
+        try { file = await makeCollage(picked); }
+        catch { status($("saveStatus"), "Those photos couldn't be combined. Try JPG or PNG files.", "err"); return; }
+      }
+      pending[slot] = file; setDrop(prefix, URL.createObjectURL(file));
+      if (slot === "gossip") setPos(0.5, 0.5);
+      preview();
       fingerprint(file).then((fp) => { fileFingerprints[slot] = fp; checkRepeats(); }).catch(() => {});
     };
     $(prefix + "Clear").onclick = () => { pending[slot] = null; fileFingerprints[slot] = null; setDrop(prefix, null); preview(); checkRepeats(); };
@@ -482,6 +532,7 @@
         run_date: date,
         gossip_headline: $("gHead").value.trim() || null, gossip_tagline: $("gTag").value.trim() || null,
         gossip_body: $("gBody").value.trim() || null, gossip_image_url: gUrl,
+        gossip_image_pos_x: Math.round(pos.x * 1000) / 1000, gossip_image_pos_y: Math.round(pos.y * 1000) / 1000,
         comic_title: $("cTitle").value.trim() || null, comic_caption: $("cCap").value.trim() || null, comic_image_url: cUrl,
         published: publish,
       };
@@ -492,6 +543,7 @@
       if (error) {
         if (error.code === "23505") throw new Error("There's already an edition for " + nice(date) + ". Open it from the list on the left.");
         if (/row-level security/i.test(error.message)) throw new Error("Supabase didn't allow saving. Check that you're signed in with the editor email from setup.sql.");
+        if (/gossip_image_pos/i.test(error.message)) throw new Error("Run supabase/update-photo-position.sql in the SQL Editor first, then save again.");
         throw new Error(error.message);
       }
       await loadIssues(); fill(data);
@@ -558,6 +610,169 @@
     } finally { $("importBtn").disabled = false; }
   };
 
+  // ---------- Photo banner ----------
+  // Up to 3 photos side by side in one 1600 x 900 gossip banner. With 3, the middle photo is
+  // exactly the square the Front Page shows; the outer two fill the wide banner on the Gossip page.
+  async function makeCollage(files) {
+    if (files.length === 1) return files[0];
+    const W = 1600, H = 900, gap = 10;
+    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FBF3E6"; ctx.fillRect(0, 0, W, H);
+    const side = (W - 900 - 2 * gap) / 2;
+    const widths = files.length === 2 ? [(W - gap) / 2, (W - gap) / 2] : [side, 900, side];
+    let x = 0;
+    for (let i = 0; i < widths.length; i++) {
+      const bmp = await createImageBitmap(files[i]);
+      const w = widths[i];
+      const scale = Math.max(w / bmp.width, H / bmp.height);   // fill the slot, crop the overflow
+      const sw = w / scale, sh = H / scale;
+      ctx.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, x, 0, w, H);
+      x += w + gap;
+    }
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+    return new File([blob], "gossip-banner.jpg", { type: "image/jpeg" });
+  }
+
+  // ---------- Tips inbox ----------
+  let tipsLoaded = false;
+  function showPane(which) {
+    $("lineupPane").classList.toggle("hidden", which !== "lineup");
+    $("tipsPane").classList.toggle("hidden", which !== "tips");
+    $("showLineup").className = which === "lineup" ? "" : "quiet";
+    $("showTips").className = which === "tips" ? "" : "quiet";
+    if (which === "tips") loadTips();
+  }
+  $("showLineup").onclick = () => showPane("lineup");
+  $("showTips").onclick = () => showPane("tips");
+  $("refreshTips").onclick = () => loadTips();
+
+  async function loadTips() {
+    const out = $("tipStatus");
+    const { data, error } = await sb.from("tips").select("*").neq("status", "dismissed").order("created_at", { ascending: false }).limit(60);
+    if (error) {
+      status(out, /does not exist|schema cache/i.test(error.message) ? "Run supabase/setup-tips.sql in the SQL Editor first." : "Couldn't load tips: " + error.message, "err");
+      return;
+    }
+    status(out, "");
+    const tips = data || [];
+    const fresh = tips.filter((t) => t.status === "new").length;
+    $("tipCount").textContent = fresh ? `(${fresh})` : "";
+    const list = $("tips"); list.textContent = "";
+    if (!tips.length) { const li = document.createElement("li"); li.textContent = "No tips yet. They'll show up here."; li.style.cursor = "default"; list.append(li); return; }
+
+    const allPaths = tips.flatMap((t) => t.photo_paths || []);
+    const signed = new Map();
+    if (allPaths.length) {
+      const { data: urls } = await sb.storage.from("tip-photos").createSignedUrls(allPaths, 3600);
+      for (const u of urls || []) if (u.signedUrl) signed.set(u.path, u.signedUrl);
+    }
+    for (const t of tips) list.append(tipRow(t, signed));
+  }
+
+  function tipRow(t, signed) {
+    const li = document.createElement("li"); li.className = "tip";
+    const meta = document.createElement("div"); meta.className = "meta";
+    const when = new Date(t.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    meta.textContent = `${when} · ${t.signed_name ? "from " + t.signed_name : "anonymous"}${t.status === "used" ? " · used" : ""}`;
+    const txt = document.createElement("div"); txt.className = "txt"; txt.textContent = t.body;
+    const pics = document.createElement("div"); pics.className = "pics";
+    // Every photo starts selected; click one to leave it out of the banner.
+    const chosen = new Set();
+    for (const path of t.photo_paths || []) {
+      const url = signed.get(path); if (!url) continue;
+      const img = document.createElement("img"); img.src = url; img.alt = "Tip photo"; img.className = "on";
+      img.title = "Click to leave this photo out of (or put it back in) the banner";
+      chosen.add(path);
+      img.onclick = () => {
+        if (chosen.has(path)) { chosen.delete(path); img.classList.remove("on"); }
+        else { chosen.add(path); img.classList.add("on"); }
+      };
+      pics.append(img);
+    }
+
+    const actions = document.createElement("div"); actions.className = "row";
+    const use = document.createElement("button"); use.type = "button"; use.textContent = "Use it";
+    use.onclick = async () => {
+      if (!$("gHead").value.trim()) $("gHead").value = "Reader Tip!";
+      $("gBody").value = t.body + (t.signed_name ? `\n\nTip from ${t.signed_name}.` : "\n\nTip from a reader.");
+      const paths = (t.photo_paths || []).filter((path) => chosen.has(path));
+      if (paths.length) {
+        const files = [];
+        for (const path of paths) {
+          const { data: blob, error } = await sb.storage.from("tip-photos").download(path);
+          if (!error && blob) files.push(new File([blob], "tip-photo.jpg", { type: blob.type || "image/jpeg" }));
+        }
+        if (files.length) {
+          const file = await makeCollage(files);
+          pending.gossip = file; setDrop("g", URL.createObjectURL(file)); setPos(0.5, 0.5);
+          fingerprint(file).then((fp) => { fileFingerprints.gossip = fp; checkRepeats(); }).catch(() => {});
+        }
+      }
+      preview(); checkRepeats();
+      await sb.from("tips").update({ status: "used" }).eq("id", t.id);
+      status($("saveStatus"), "Tip copied into this edition. Edit the headline, then save it.", "ok");
+      loadTips();
+    };
+    const dismiss = document.createElement("button"); dismiss.type = "button"; dismiss.className = "quiet"; dismiss.textContent = "Dismiss";
+    dismiss.onclick = async () => { await sb.from("tips").update({ status: "dismissed" }).eq("id", t.id); loadTips(); };
+    const del = document.createElement("button"); del.type = "button"; del.className = "quiet"; del.textContent = "Delete";
+    del.onclick = async () => {
+      if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Really delete?"; return; }
+      if ((t.photo_paths || []).length) await sb.storage.from("tip-photos").remove(t.photo_paths);
+      await sb.from("tips").delete().eq("id", t.id); loadTips();
+    };
+    const dl = document.createElement("button"); dl.type = "button"; dl.className = "quiet"; dl.textContent = "Download photos";
+    dl.classList.toggle("hidden", !(t.photo_paths || []).length);
+    dl.onclick = async () => {
+      const day = (t.created_at || "").slice(0, 10);
+      for (const [i, path] of (t.photo_paths || []).entries()) {
+        const { data: blob, error } = await sb.storage.from("tip-photos").download(path);
+        if (error || !blob) continue;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `Tip ${day} photo ${i + 1}.jpg`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        await new Promise((r) => setTimeout(r, 400));   // browsers allow several downloads when spaced out
+      }
+    };
+    actions.append(use, dl, dismiss, del);
+    li.append(meta, txt, pics, actions);
+    return li;
+  }
+
+  // ---------- Photo position ----------
+  // 0..1 on each axis, the same rule as CSS object-position. The app uses the same numbers.
+  const pos = { x: 0.5, y: 0.5 };
+  function setPos(x, y) {
+    pos.x = Math.min(1, Math.max(0, x)); pos.y = Math.min(1, Math.max(0, y));
+    $("posX").value = Math.round(pos.x * 100); $("posY").value = Math.round(pos.y * 100);
+    const v = `${(pos.x * 100).toFixed(1)}% ${(pos.y * 100).toFixed(1)}%`;
+    $("pvGImg").style.objectPosition = v; $("pvGSq").style.objectPosition = v;
+  }
+  $("posX").addEventListener("input", () => setPos($("posX").value / 100, pos.y));
+  $("posY").addEventListener("input", () => setPos(pos.x, $("posY").value / 100));
+  $("posCenter").onclick = () => setPos(0.5, 0.5);
+
+  // Drag the picture: moving it right shows more of its left side, like moving a photo in a frame.
+  for (const id of ["pvGImg", "pvGSq"]) {
+    const el = $(id);
+    el.addEventListener("pointerdown", (ev) => {
+      if (!el.naturalWidth) return;
+      el.setPointerCapture(ev.pointerId);
+      const box = el.getBoundingClientRect();
+      const scale = Math.max(box.width / el.naturalWidth, box.height / el.naturalHeight);
+      const spareX = box.width - el.naturalWidth * scale, spareY = box.height - el.naturalHeight * scale;   // negative when the photo overflows
+      const start = { x: ev.clientX, y: ev.clientY, px: pos.x, py: pos.y };
+      const move = (e) => setPos(
+        spareX < -1 ? start.px + (e.clientX - start.x) / spareX : pos.x,
+        spareY < -1 ? start.py + (e.clientY - start.y) / spareY : pos.y);
+      const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+      el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    });
+  }
+
   // ---------- Preview ----------
   function preview() {
     const gHead = $("gHead").value, gTag = $("gTag").value, gBody = $("gBody").value;
@@ -567,7 +782,9 @@
     $("pvComicTitle").textContent = $("cTitle").value || "The Funnies";
     $("pvComicCap").textContent = $("cCap").value;
     const gImg = $("gDrop").querySelector("img"), cImg = $("cDrop").querySelector("img");
-    $("pvGImg").classList.toggle("hidden", !gImg); $("pvGPh").classList.toggle("hidden", !!gImg); if (gImg) $("pvGImg").src = gImg.src;
+    $("pvGImg").classList.toggle("hidden", !gImg); $("pvGPh").classList.toggle("hidden", !!gImg);
+    $("pvSquare").classList.toggle("hidden", !gImg); $("posBox").classList.toggle("hidden", !gImg);
+    if (gImg) { if ($("pvGImg").src !== gImg.src) { $("pvGImg").src = gImg.src; $("pvGSq").src = gImg.src; } setPos(pos.x, pos.y); }
     $("pvComic").classList.toggle("hidden", !cImg); $("pvComicPh").classList.toggle("hidden", !!cImg); if (cImg) $("pvComic").src = cImg.src;
   }
   for (const id of ["gHead", "gTag", "gBody", "cTitle", "cCap"]) $(id).addEventListener("input", () => { preview(); checkRepeats(); });
