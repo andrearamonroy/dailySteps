@@ -62,8 +62,12 @@ struct MeView: View {
                 GoalHistorySection(viewModel: viewModel)
                     .padding(.top, 20)
 
-                ReplayTourButton()
-                    .padding(.top, 24)
+                HStack(alignment: .top, spacing: 10) {
+                    ReplayTourButton()
+                    Spacer(minLength: 0)
+                    RateAppButton()
+                }
+                .padding(.top, 24)
 
                 #if DEBUG
                 DebugReplaySection()
@@ -109,6 +113,19 @@ struct MeView: View {
                 }
                 .buttonStyle(TicketButtonStyle(sound: .rustle))
             }
+        }
+    }
+}
+
+/// "Rate the paper": opens the App Store's Write a Review screen.
+struct RateAppButton: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let url = AppStoreConfig.writeReviewURL {
+            Button("Rate the paper \u{2605}") { openURL(url) }
+                .buttonStyle(TicketButtonStyle(fill: Paper.Ink.blush, sound: .stamp))
+                .accessibilityLabel("Rate The Daily Steps on the App Store")
         }
     }
 }
